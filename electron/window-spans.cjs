@@ -27,7 +27,7 @@ function normalizeInputSegment(segment, spanStartMs, spanEndMs, lastEndMs) {
 function appendInputSegments(span, segments, boundEnd) {
   if (!span || !Array.isArray(segments) || !segments.length) return false
   const spanStartMs = Date.parse(span.start)
-  const spanEndMs = Date.parse(boundEnd || span.awaySince || span.lastSeen || span.start)
+  const spanEndMs = Date.parse(boundEnd || span.lastSeen || span.start)
   if (!Number.isFinite(spanStartMs) || !Number.isFinite(spanEndMs) || spanEndMs < spanStartMs) {
     return false
   }
@@ -66,11 +66,9 @@ function clampInputSegments(segments, startIso, endIso) {
   return result
 }
 
-function finishSpan(span, observedEnd) {
+function finishSpan(span, end) {
   if (!span) return null
-  // An interrupted visit saved by an older client can include time spent away.
-  const end = span.awaySince || observedEnd
-  const elapsed = Date.parse(end) - Date.parse(span.start) - (span.awayMs || 0)
+  const elapsed = Date.parse(end) - Date.parse(span.start)
   const inputSegments = clampInputSegments(span.inputSegments, span.start, end)
   return {
     event_id: span.id,

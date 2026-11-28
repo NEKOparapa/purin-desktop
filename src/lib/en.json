@@ -350,7 +350,6 @@
   "连接已更改，请重试": "Connection changed. Try again.",
   "请输入 1 至 80 个字符的设备名": "Enter a device name between 1 and 80 characters",
   "请输入设备令牌": "Enter the device token",
-  "当前后端尚未提供设备通知。": "This server doesn't support device notifications.",
   "无效的日历时间范围": "Invalid calendar range",
   "无效的日历分页位置": "Invalid calendar page",
   "连接已更改，请重新打开对话": "Connection changed. Reopen the chat.",
@@ -370,7 +369,6 @@
   "截图设置无效": "Invalid screenshot settings",
   "请先开启桌面活动采集": "Enable desktop activity collection first",
   "文本输入采集设置无效": "Invalid text input collection settings",
-  "当前后端尚未支持带图感知。已暂存，升级后将重试。": "This server doesn't support screenshots with activity yet. Uploads will retry after an update.",
   "操作无效": "Invalid action",
   "录音无效或超过两分钟": "Recording is invalid or longer than two minutes",
   "请先在后端配置语音转录密钥": "Configure a transcription key on the server first",
@@ -447,7 +445,6 @@
   "设备 ID 冲突，请重新配对": "Device ID conflict. Pair again.",
   "尝试次数过多，请稍后再试": "Too many attempts. Try again later.",
   "配对失败，请检查服务地址后重试": "Pairing failed. Check the service URL and try again.",
-  "当前后端未提供按日通知，请升级后端后刷新。": "Update the server and refresh to see notifications by day.",
   "启用 {0}": "Enable {0}",
   "关闭 {0}": "Disable {0}",
   " · 约 {0} 秒": " · about {0} seconds"

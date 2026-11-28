@@ -19,7 +19,6 @@ const { availableTools, secureTransport, TerminalToolClient } = require('./termi
 const { detectObsidianVaults, inspectVault, runObsidianTool } = require('./obsidian-connector.cjs')
 const { macConnectors, runMacTool } = require('./mac-connectors.cjs')
 const { notificationPath, pageRoute, validatePage, validCalendarNotice, deliverPending } = require('./notifications.cjs')
-const captureVersion = 6
 const devicePlatforms = { win32: 'windows', darwin: 'macos' }
 
 function connectorHandlers(p) {
@@ -78,62 +77,6 @@ function recordWindow(profile, sample, at, target, inputTracker) {
     inputTracker?.reset()
   }
   return finished
-}
-
-function migrateCaptureSettings(dir, configFile, settings) {
-  // Each server/terminal has its own offline queue. Remove obsolete observations
-  // before starting any network workers, including queues for inactive terminals.
-  for (const name of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (!name.isFile() || !/^terminal-[0-9a-f]{64}\.json$/.test(name.name))
-      continue
-    const file = path.join(dir, name.name)
-    let history
-    try {
-      history = read(file, null)
-    } catch (error) {
-      if (error instanceof SyntaxError) continue
-      throw error
-    }
-    if (!history) continue
-    let changed = Object.hasOwn(history, 'lastAgenda')
-    delete history.lastAgenda
-    // v3 used this queue exclusively for live desktop.activity observations.
-    for (const field of ['pending', 'lastObserved', 'lastSent', 'browserReceipts', 'processing']) {
-      if (Object.hasOwn(history, field)) {
-        delete history[field]
-        changed = true
-      }
-    }
-    if (history.lastMaterial && history.lastMaterial.label !== '前台停留') {
-      delete history.lastMaterial
-      changed = true
-    }
-    if (history.materials) {
-      const retained = history.materials.filter(item =>
-        item.source === 'window' && item.kind === 'perception' &&
-        item.body?.state_key === 'desktop.window_span')
-      if (retained.length !== history.materials.length) {
-        history.materials = retained
-        changed = true
-      }
-    }
-    if (changed) save(file, history)
-    const mediaDirectory = path.join(dir, 'media-' + path.parse(name.name).name.slice('terminal-'.length))
-    // Old explicit-share attachments lived directly in this profile's media directory.
-    // Current automatic frames live under periodic/.
-    if (fs.existsSync(mediaDirectory)) {
-      for (const entry of fs.readdirSync(mediaDirectory, { withFileTypes: true })) {
-        if (entry.isFile() && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(entry.name))
-          fs.unlinkSync(path.join(mediaDirectory, entry.name))
-      }
-    }
-  }
-  delete settings.browserSecret
-  delete settings.calendarFile
-  delete settings.calendarSecret
-  delete settings.windowTitles
-  settings.captureVersion = captureVersion
-  save(configFile, settings)
 }
 
 function serviceOrigin(url) {
@@ -237,19 +180,12 @@ class DesktopAgent {
     fs.mkdirSync(dir, { recursive: true })
     this.configFile = path.join(dir, 'agent-settings.json')
     const settings = read(this.configFile, { url: 'http://127.0.0.1:8080' })
-    if (Object.hasOwn(settings, 'terminal')) {
-      settings.deviceId ||= settings.terminal
-      delete settings.terminal
-      save(this.configFile, settings)
-    }
     if (!settings.installation) {
       settings.installation = randomUUID()
       settings.deviceId ||= 'desktop-' + settings.installation
       settings.deviceName ||= os.hostname().slice(0, 80) || '桌面端'
       save(this.configFile, settings)
     }
-    if (settings.captureVersion !== captureVersion)
-      migrateCaptureSettings(dir, this.configFile, settings)
     this.language = settings.language === 'en' ? 'en' : 'zh-CN'
     this.appearance = settings.appearance === 'dark' ? 'dark' : 'light'
     this.closeAction = settings.closeAction === 'quit' ? 'quit' : 'tray'
@@ -318,14 +254,6 @@ class DesktopAgent {
       void this.syncTerminalConnector(p)
       void this.syncMacConnectors(p)
     }
-    // Old clients persisted a complete local transcript. Keep outstanding sends
-    // so they can still be retried; committed history is loaded from the server.
-    if (Array.isArray(p.history.messages)) {
-      p.history.outbox = p.history.messages.filter(m => m.role === 'user' &&
-        ['queued', 'unsent', 'waiting'].includes(m.status))
-      delete p.history.messages
-      save(file, p.history)
-    }
     p.history.outbox ??= []
     p.history.materials ??= []
     p.screenshotsEnabled = !!(p.collecting && p.screenshotsEnabled)
@@ -333,17 +261,6 @@ class DesktopAgent {
     p.textInputEnabled = !!(p.collecting && p.textInputEnabled)
     p.textInputIssue = ''
     p.activeForegroundPid = 0
-    // An interrupted visit from the former title sampler may hold provisional frames.
-    // Keep at most one eligible image; already queued requests retain their original payload.
-    const recovered = p.history.windowSpan
-    if (recovered?.titleRun || recovered?.frames?.some(frame => frame.segment)) {
-      const due = Date.parse(recovered.start) + (recovered.awayMs || 0) + screenshotDwellMs
-      const frame = [...(recovered.frames || []), ...(recovered.titleRun?.samples || [])]
-        .find(item => Date.parse(item.occurred_at) >= due)
-      recovered.frames = frame ? [frame] : []
-      delete recovered.titleRun
-      save(file, p.history)
-    }
     if (!p.screenshotsEnabled && (p.history.windowSpan?.frames?.length ||
         p.history.materials.some(item => item.frames?.length))) {
       this.dropAutomatic(p, 'screenshot')
@@ -375,7 +292,7 @@ class DesktopAgent {
     } else if (p.history.windowSpan) {
       // After an unclean exit we only know the window up to its last sample.
       const end =
-        p.history.windowSpan.awaySince || p.history.windowSpan.lastSeen
+        p.history.windowSpan.lastSeen
       recordWindow(p, null, new Date(end))
       save(p.file, p.history)
     }
@@ -545,7 +462,6 @@ class DesktopAgent {
       ...(same ? this.settings(old) : {}),
       ...dest,
       ...identity,
-      captureVersion,
       secret,
       remoteCommandsEnabled: same && old.token === credential && !!old.remote?.enabled,
       macConnectorIds: same && old.token === credential ? old.macConnectorIds : [],
@@ -571,14 +487,9 @@ class DesktopAgent {
   async notificationPage(cursor) {
     const p = this.profile
     if (!p.token) throw new Error('请先连接设备')
-    try {
-      const page = await request(p, pageRoute(cursor), undefined, p.controller.signal)
-      if (p !== this.profile) throw new Error('连接已更改')
-      return validatePage(page)
-    } catch (error) {
-      if (error.status === 404) throw new Error('当前后端尚未提供设备通知。')
-      throw error
-    }
+    const page = await request(p, pageRoute(cursor), undefined, p.controller.signal)
+    if (p !== this.profile) throw new Error('连接已更改')
+    return validatePage(page)
   }
 
   async readNotification(id) {
@@ -638,9 +549,8 @@ class DesktopAgent {
         },
         active: () => p === this.profile && !p.controller.signal.aborted,
       })
-    } catch (error) {
-      // A legacy server or a temporary failure in this inbox must not block chat.
-      p.nextNotificationsPoll = Date.now() + (error.status === 404 ? 60000 : 10000)
+    } catch {
+      p.nextNotificationsPoll = Date.now() + 10000
     } finally {
       p.pollingNotifications = false
     }
@@ -665,35 +575,29 @@ class DesktopAgent {
         throw new Error('无效的日历分页位置')
       query.set('cursor', cursor)
     }
-    try {
-      const page = await request(
-        profile,
-        '/v1/schedule?' + query,
-        undefined,
-        profile.controller.signal,
+    const page = await request(
+      profile,
+      '/v1/schedule?' + query,
+      undefined,
+      profile.controller.signal,
+    )
+    if (profile !== this.profile) throw new Error('连接已更改')
+    if (
+      !Array.isArray(page?.items) ||
+      !(page.next_cursor === null || typeof page.next_cursor === 'string') ||
+      !page.items.every(
+        (item) =>
+          typeof item?.id === 'string' &&
+          typeof item.title === 'string' &&
+          typeof item.action === 'string' &&
+          (item.action !== 'notify_device' || validCalendarNotice(item.notification)) &&
+          (item.content == null || typeof item.content === 'string') &&
+          isInstant(item.trigger_at) &&
+          ['scheduled', 'triggered'].includes(item.status),
       )
-      if (profile !== this.profile) throw new Error('连接已更改')
-      if (
-        !Array.isArray(page?.items) ||
-        !(page.next_cursor === null || typeof page.next_cursor === 'string') ||
-        !page.items.every(
-          (item) =>
-            typeof item?.id === 'string' &&
-            typeof item.title === 'string' &&
-            typeof item.action === 'string' &&
-            (item.action !== 'notify_device' || validCalendarNotice(item.notification)) &&
-            (item.content == null || typeof item.content === 'string') &&
-            isInstant(item.trigger_at) &&
-            ['scheduled', 'triggered'].includes(item.status),
-        )
-      )
-        throw new Error('日历数据格式有误，请检查后端版本。')
-      return page
-    } catch (error) {
-      if (error.status === 404 || error.status === 400)
-        throw new Error('当前后端未提供按日通知，请升级后端后刷新。')
-      throw error
-    }
+    )
+      throw new Error('日历数据格式有误，请检查后端版本。')
+    return page
   }
 
   downloadHistoryFile(file, choosePath) {
@@ -750,7 +654,6 @@ class DesktopAgent {
       appearance: this.appearance,
       language: this.language,
       closeAction: this.closeAction,
-      captureVersion,
     }
   }
 
@@ -810,7 +713,7 @@ class DesktopAgent {
         p.controller.signal,
       )
     } catch {
-      /* Backend may be offline or not upgraded yet. */
+      /* Backend may be offline. */
     }
   }
 
@@ -846,7 +749,7 @@ class DesktopAgent {
         p.controller.signal,
       )
     } catch {
-      /* Backend may be offline or not upgraded yet; will sync on next open or toggle. */
+      /* Backend may be offline; will sync on next open or toggle. */
     }
   }
 
@@ -1154,9 +1057,7 @@ class DesktopAgent {
         } catch (error) {
           if (p.controller.signal.aborted) return
           if (p.uploadController.signal.aborted || !p.history.materials.includes(item)) continue
-          item.error = item.frames?.length && error.status === 404
-            ? '当前后端尚未支持带图感知。已暂存，升级后将重试。'
-            : error.message
+          item.error = error.message
           item.rejected =
             [400, 409, 413, 415, 422].includes(error.status) ||
             error.code === 'ENOENT'
@@ -1368,20 +1269,14 @@ class DesktopAgent {
   }
 
   async syncQuestions(p, api) {
-    try {
-      const page = await api('/v1/questions?status=pending&limit=20')
-      if (p !== this.profile || p.controller.signal.aborted) return
-      const items = Array.isArray(page?.items) ? page.items : []
-      const digest = JSON.stringify(items)
-      if (digest !== p.questionsDigest) {
-        p.questions = items
-        p.questionsDigest = digest
-        this.publish()
-      }
-    } catch (error) {
-      // Older backends may not expose /v1/questions yet.
-      if (error.status === 404) return
-      throw error
+    const page = await api('/v1/questions?status=pending&limit=20')
+    if (p !== this.profile || p.controller.signal.aborted) return
+    const items = Array.isArray(page?.items) ? page.items : []
+    const digest = JSON.stringify(items)
+    if (digest !== p.questionsDigest) {
+      p.questions = items
+      p.questionsDigest = digest
+      this.publish()
     }
   }
 
