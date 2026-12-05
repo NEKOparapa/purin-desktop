@@ -75,7 +75,10 @@ test('coding assistants run immediately after enablement and grants belong to on
   await agent.profile.remote.poll()
   const result = requests.find(row => row.path.endsWith('/task/result')).body
   assert.equal(result.status, 'succeeded', result.stderr)
-  assert.deepEqual(JSON.parse(result.stdout), [fs.realpathSync.native(taskDir), '解释入口'])
+  const [childDir, prompt] = JSON.parse(result.stdout)
+  // Windows children may report the 8.3 spelling of the runner's temp directory.
+  assert.equal(fs.realpathSync.native(childDir), fs.realpathSync.native(taskDir))
+  assert.equal(prompt, '解释入口')
 
   agent.close()
   const previous = saved()
