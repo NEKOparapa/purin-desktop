@@ -4,10 +4,12 @@ import { FolderOpen, Plus, Trash2 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import type {
+  CodingConnectorState,
   ConnectorItem,
   MacConnectorState,
   ObsidianConnectorState,
 } from '@/lib/desktop'
+import { CodingConnectorSettings } from './coding-connector-settings'
 import './connector-settings.css'
 
 function cleanError(error: unknown, fallback: string) {
@@ -32,6 +34,7 @@ export function ConnectorSettings({
   remoteTools,
   remoteIssue,
   macConnectors = [],
+  codingConnectors = [],
 }: {
   configured: boolean
   revision?: number
@@ -39,6 +42,7 @@ export function ConnectorSettings({
   remoteTools?: string[]
   remoteIssue?: string
   macConnectors?: MacConnectorState[]
+  codingConnectors?: CodingConnectorState[]
 }) {
   const api = window.purin
   const [attempt, setAttempt] = useState(0)
@@ -159,6 +163,24 @@ export function ConnectorSettings({
       await api.setMacConnector({ id: app.id, enabled: !app.enabled, connectionRevision: revision })
     } catch (err) {
       setError(cleanError(err, t('更新 Mac 连接器失败')))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function toggleCodingConnector(provider: CodingConnectorState) {
+    if (!api || revision === undefined || busy) return
+    setBusy(true)
+    setError('')
+    setFeedback('')
+    try {
+      await api.setCodingConnector({
+        id: provider.id,
+        enabled: !provider.enabled,
+        connectionRevision: revision,
+      })
+    } catch (err) {
+      setError(cleanError(err, t('更新AI助手设置失败')))
     } finally {
       setBusy(false)
     }
@@ -488,6 +510,17 @@ export function ConnectorSettings({
             </p>
           )}
         </section>
+      )}
+
+      {codingConnectors.length > 0 && (
+        <CodingConnectorSettings
+          providers={codingConnectors}
+          configured={configured}
+          busy={busy || revision === undefined}
+          refreshing={loading}
+          onRefresh={reload}
+          onToggle={(provider) => void toggleCodingConnector(provider)}
+        />
       )}
 
       <section className="connector-group" aria-label={t('MCP 服务')}>

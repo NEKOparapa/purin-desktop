@@ -1,5 +1,6 @@
 const {
   app,
+  autoUpdater: nativeUpdater,
   BrowserWindow,
   Notification,
   Menu,
@@ -23,6 +24,7 @@ const {
 const { enableTextInputCapture } = require('./text-input-probe.cjs')
 const { createDesktopPet } = require('./desktop-pet.cjs')
 const { createWindowLifecycle } = require('./tray-lifecycle.cjs')
+const { createAppUpdates } = require('./app-updates.cjs')
 const iconName = process.platform === 'win32' ? 'app-icon.ico' : 'app-icon.png'
 const appIcon = path.join(__dirname, app.isPackaged ? '../dist/' + iconName : '../public/' + iconName)
 let agent, appWindow, desktopPet, tray, lifecycle
@@ -171,6 +173,15 @@ function start() {
     platform: process.platform,
     dock: app.dock,
   })
+  const updates = createAppUpdates({
+    app,
+    onChange: (state) => {
+      if (appWindow && !appWindow.isDestroyed())
+        appWindow.webContents.send('agent:updateState', state)
+    },
+  })
+  if (process.platform === 'darwin' || process.platform === 'win32')
+    nativeUpdater.on('before-quit-for-update', () => lifecycle.markQuitting())
   nativeTheme.on('updated', () => {
     if (!appWindow || appWindow.isDestroyed()) return
     appWindow.setBackgroundColor(windowBackground())
@@ -178,6 +189,9 @@ function start() {
       appWindow.setTitleBarOverlay(windowControls())
   })
   const actions = {
+    getUpdateState: () => updates.getState(),
+    checkForUpdate: () => updates.check(),
+    downloadAndInstallUpdate: () => updates.downloadAndInstall(),
     enterPetMode: () => desktopPet.enter(),
     downloadHistoryFile: file => agent.downloadHistoryFile(file, chooseAttachmentPath),
     downloadNotificationFile: file => agent.downloadNotificationFile(file, chooseAttachmentPath),
@@ -212,6 +226,7 @@ function start() {
     connectors: 'connectors',
     onlineDevices: 'onlineDevices',
     setObsidianConnector: 'setObsidianConnector',
+    setCodingConnector: 'setCodingConnector',
     ...(process.platform === 'darwin' && { setMacConnector: 'setMacConnector' }),
     addMcpConnector: 'addMcpConnector',
     saveConnectorCredentials: 'saveConnectorCredentials',
@@ -271,6 +286,7 @@ function start() {
   )
   createTray()
   createWindow()
+  void updates.check()
   app.on('activate', () => lifecycle.showInterface())
 }
 

@@ -18,6 +18,7 @@ const { ChatHistory } = require('./chat-history.cjs')
 const { availableTools, secureTransport, TerminalToolClient } = require('./terminal-tools.cjs')
 const { detectObsidianVaults, inspectVault, runObsidianTool } = require('./obsidian-connector.cjs')
 const { macConnectors, runMacTool } = require('./mac-connectors.cjs')
+const { codingConnectors, runCodingTool } = require('./coding-connectors.cjs')
 const { notificationPath, pageRoute, validatePage, validCalendarNotice, deliverPending } = require('./notifications.cjs')
 const devicePlatforms = { win32: 'windows', darwin: 'macos' }
 
@@ -26,6 +27,10 @@ function connectorHandlers(p) {
     macConnectors(p.macConnectorIds).filter(row => row.enabled).map(({ id }) => [id, runMacTool]),
   )
   if (p.obsidianEnabled) handlers.obsidian = call => runObsidianTool(p.obsidianVaultPath, call.arguments)
+  for (const row of p.codingConnectors) {
+    if (row.enabled && row.available)
+      handlers[row.id] = (call, signal) => runCodingTool(p.codingTaskDir, call, signal)
+  }
   return handlers
 }
 
@@ -180,6 +185,10 @@ class DesktopAgent {
     fs.mkdirSync(dir, { recursive: true })
     this.configFile = path.join(dir, 'agent-settings.json')
     const settings = read(this.configFile, { url: 'http://127.0.0.1:8080' })
+    if (Object.hasOwn(settings, 'codingWorkspace')) {
+      delete settings.codingWorkspace
+      save(this.configFile, settings)
+    }
     if (!settings.installation) {
       settings.installation = randomUUID()
       settings.deviceId ||= 'desktop-' + settings.installation
@@ -237,9 +246,12 @@ class DesktopAgent {
     p.obsidianEnabled = !!(p.obsidianEnabled && obsidianInfo.valid)
     const macApps = macConnectors(p.macConnectorIds)
     p.macConnectorIds = macApps.filter(app => app.enabled).map(app => app.id)
-    p.macSyncPending = new Set(macApps.map(app => app.id))
+    p.codingConnectors = codingConnectors(token && secureTransport(p.url) ? p.codingConnectorIds : [])
+    p.codingConnectorIds = p.codingConnectors.filter(row => row.enabled).map(row => row.id)
+    p.connectorSyncPending = new Set([...macApps, ...p.codingConnectors].map(row => row.id))
     if (token && secureTransport(p.url)) {
       const scope = createHash('sha256').update(JSON.stringify([p.url, p.deviceId, token])).digest('hex')
+      p.codingTaskDir = path.join(this.dir, 'coding-tasks', scope)
       const handlers = connectorHandlers(p)
       p.remote = new TerminalToolClient({
         file: path.join(this.dir, 'remote-tools-' + scope + '.json'),
@@ -252,7 +264,7 @@ class DesktopAgent {
       void p.remote.poll()
       void this.syncObsidianConnector(p)
       void this.syncTerminalConnector(p)
-      void this.syncMacConnectors(p)
+      void this.syncDeviceConnectors(p)
     }
     p.history.outbox ??= []
     p.history.materials ??= []
@@ -317,6 +329,7 @@ class DesktopAgent {
       remoteTools: p.remote?.tools || [],
       remoteIssue: p.remote?.issue || '',
       macConnectors: macConnectors(p.macConnectorIds, { includeUnsupported: true }),
+      codingConnectors: p.codingConnectors,
       obsidianEnabled: !!p.obsidianEnabled,
       obsidianVaultPath: p.obsidianVaultPath || '',
       collecting: !!p.collecting,
@@ -465,6 +478,7 @@ class DesktopAgent {
       secret,
       remoteCommandsEnabled: same && old.token === credential && !!old.remote?.enabled,
       macConnectorIds: same && old.token === credential ? old.macConnectorIds : [],
+      codingConnectorIds: same && old.token === credential ? old.codingConnectorIds : [],
       collecting: same && !!old.collecting,
       appearance: this.appearance,
       language: this.language,
@@ -641,6 +655,7 @@ class DesktopAgent {
     return {
       remoteCommandsEnabled: !!p.remote?.enabled,
       macConnectorIds: p.macConnectorIds,
+      codingConnectorIds: p.codingConnectorIds,
       obsidianEnabled: !!p.obsidianEnabled,
       obsidianVaultPath: p.obsidianVaultPath || '',
       url: p.url,
@@ -755,6 +770,13 @@ class DesktopAgent {
 
   async connectors() {
     const p = this.profile
+    const detected = codingConnectors(p.codingConnectorIds)
+    const changed = detected.filter(row =>
+      p.codingConnectors.find(previous => previous.id === row.id)?.available !== row.available)
+    if (changed.length) {
+      p.codingConnectors = detected
+      this.updateDeviceConnectors(p, changed.map(row => row.id))
+    }
     const obsidian = this.obsidianState(p)
     if (!p.token) return { items: [], obsidian }
     const data = await request(p, '/v1/connectors', undefined, p.controller.signal)
@@ -779,36 +801,62 @@ class DesktopAgent {
     if (enabled) ids.push(id)
     this.savePreferences({ macConnectorIds: ids })
     p.macConnectorIds = ids
+    this.updateDeviceConnectors(p, [id])
+  }
+
+  setCodingConnector({ id, enabled, connectionRevision } = {}) {
+    const p = this.profile
+    if (p.revision !== connectionRevision || typeof enabled !== 'boolean')
+      throw new Error('连接已更改，请重新打开连接器设置')
+    if (!p.remote) throw new Error('AI助手需要通过 HTTPS 或本机地址连接设备')
+    const rows = codingConnectors(p.codingConnectorIds)
+    const tool = rows.find(row => row.id === id)
+    if (!tool) throw new Error('无效的AI助手')
+    if (enabled && !tool.available) throw new Error('请先安装此助手的命令行工具')
+    tool.enabled = enabled
+    const ids = rows.filter(row => row.enabled).map(row => row.id)
+    this.savePreferences({ codingConnectorIds: ids })
+    p.codingConnectorIds = ids
+    const changedIds = rows.filter(row =>
+      row.id === id || p.codingConnectors.find(old => old.id === row.id)?.available !== row.available)
+    p.codingConnectors = rows
+    this.updateDeviceConnectors(p, changedIds.map(row => row.id))
+  }
+
+  updateDeviceConnectors(p, ids) {
     const handlers = connectorHandlers(p)
-    p.remote.setExtraTools(Object.keys(handlers), handlers)
-    p.macSyncPending.add(id)
-    p.macSyncRetryAt = 0
-    void this.syncMacConnectors(p)
+    p.remote?.setExtraTools(Object.keys(handlers), handlers)
+    for (const id of ids) p.connectorSyncPending.add(id)
+    p.connectorSyncRetryAt = 0
+    void this.syncDeviceConnectors(p)
     this.publish()
   }
 
-  async syncMacConnectors(p) {
-    if (!p.remote || !p.macSyncPending.size || p.macSyncing || Date.now() < (p.macSyncRetryAt || 0)) return
-    p.macSyncing = true
+  async syncDeviceConnectors(p) {
+    if (!p.remote || !p.connectorSyncPending.size || p.connectorSyncing || Date.now() < (p.connectorSyncRetryAt || 0)) return
+    p.connectorSyncing = true
     try {
       // Serialize updates so an older enable cannot arrive after a newer disable.
-      while (p.macSyncPending.size && !p.controller.signal.aborted) {
-        const id = p.macSyncPending.values().next().value
-        const app = macConnectors(p.macConnectorIds).find(row => row.id === id)
-        p.macSyncPending.delete(id)
+      while (p.connectorSyncPending.size && !p.controller.signal.aborted) {
+        const id = p.connectorSyncPending.values().next().value
+        const coding = p.codingConnectors.find(row => row.id === id)
+        const app = coding || macConnectors(p.macConnectorIds).find(row => row.id === id)
+        p.connectorSyncPending.delete(id)
         if (!app) continue
+        const enabled = app.enabled && (!coding || coding.available)
+        const config = enabled ? { tools: [id] } : {}
         try {
           await request(p, '/v1/connectors/device-sync', {
-            id, name: app.name, enabled: app.enabled, config: app.enabled ? { tools: [id] } : {},
+            id, name: app.name, enabled, config,
           }, p.controller.signal)
         } catch {
-          p.macSyncPending.add(id)
-          p.macSyncRetryAt = Date.now() + 15000
+          p.connectorSyncPending.add(id)
+          p.connectorSyncRetryAt = Date.now() + 15000
           return
         }
       }
     } finally {
-      p.macSyncing = false
+      p.connectorSyncing = false
     }
   }
 
@@ -1215,7 +1263,7 @@ class DesktopAgent {
   async sync() {
     const p = this.profile
     if (!p.token || p.syncing || p.controller.signal.aborted) return
-    void this.syncMacConnectors(p)
+    void this.syncDeviceConnectors(p)
     void this.flushMaterials(p)
     p.syncing = true
     const api = (route, body) => request(p, route, body, p.controller.signal)

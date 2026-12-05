@@ -14,6 +14,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
-      - run: npm run pack
+      - run: npm test
+      - run: npm run pack -- --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'

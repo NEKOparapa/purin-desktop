@@ -1,0 +1,127 @@
+const assert = require('node:assert/strict')
+const { EventEmitter } = require('node:events')
+const fs = require('node:fs')
+const os = require('node:os')
+const path = require('node:path')
+const test = require('node:test')
+const { createAppUpdates } = require('./app-updates.cjs')
+
+const app = { getVersion: () => '0.0.1' }
+const available = { isUpdateAvailable: true, updateInfo: { version: '1.2.0' } }
+
+function fixture(methods = {}) {
+  const updater = Object.assign(new EventEmitter(), {
+    checkForUpdates: async () => available,
+    downloadUpdate: async () => {},
+    quitAndInstall() {},
+  }, methods)
+  const changes = []
+  const controller = createAppUpdates({ app, updater, enabled: true, onChange: state => changes.push(state) })
+  return { updater, changes, ...controller }
+}
+
+test('development, unsupported platforms and unpacked Windows previews cannot update', async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'purin-update-'))
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  const exe = path.join(dir, 'Purin.exe')
+  const options = { app: { ...app, isPackaged: true, getPath: () => exe }, resourcesPath: dir, platform: 'win32' }
+  const create = overrides => createAppUpdates({ ...options, ...overrides })
+  fs.writeFileSync(path.join(dir, 'app-update.yml'), '')
+  for (const controller of [
+    create(), create({ app: { ...app, isPackaged: false } }), create({ platform: 'linux' }),
+  ]) {
+    assert.equal((await controller.check()).status, 'disabled')
+    assert.equal((await controller.downloadAndInstall()).status, 'disabled')
+  }
+  fs.writeFileSync(path.join(dir, 'Uninstall Purin.exe'), '')
+  assert.equal(create().getState().status, 'idle')
+  fs.unlinkSync(path.join(dir, 'app-update.yml'))
+  assert.equal(create().getState().status, 'disabled')
+})
+
+test('concurrent checks share one request and never download a discovered update automatically', async () => {
+  const gate = Promise.withResolvers()
+  let checks = 0
+  const updates = fixture({
+    checkForUpdates() { checks++; return gate.promise },
+    downloadUpdate() { assert.fail('checking must not download') },
+  })
+  const first = updates.check()
+  assert.equal(updates.getState().status, 'checking')
+  assert.equal(updates.check(), first)
+  assert.equal(updates.downloadAndInstall(), first)
+  gate.resolve(available)
+  assert.deepEqual(await first, {
+    status: 'available', currentVersion: '0.0.1', latestVersion: '1.2.0', progress: null, error: null,
+  })
+  assert.equal(checks, 1)
+  assert.equal(updates.updater.autoDownload, false)
+  assert.equal(updates.updater.autoInstallOnAppQuit, false)
+  const snapshot = updates.getState()
+  snapshot.currentVersion = 'changed'
+  assert.equal(updates.getState().currentVersion, '0.0.1')
+})
+
+test('only a confirmed empty release feed is current, with genuine failures still retryable', async () => {
+  const updates = fixture()
+  updates.updater.checkForUpdates = async () => {
+    throw Object.assign(new Error('No published versions on GitHub'), { code: 'ERR_XML_MISSED_ELEMENT' })
+  }
+  assert.equal((await updates.check()).status, 'current')
+  for (const [code, message] of [
+    ['ERR_XML_MISSED_ELEMENT', 'Missing channel'], ['ERR_UPDATER_NO_PUBLISHED_VERSIONS', 'GitHub returned 403'],
+    ['ETIMEDOUT', 'Request timed out'],
+  ]) {
+    updates.updater.checkForUpdates = async () => { throw Object.assign(new Error(message), { code }) }
+    const state = await updates.check()
+    assert.equal(state.status, 'error')
+    assert.equal(state.error, message)
+    assert.equal(state.latestVersion, null)
+  }
+  updates.updater.checkForUpdates = async () => available
+  assert.equal((await updates.check()).status, 'available')
+  updates.updater.checkForUpdates = async () => ({ isUpdateAvailable: false, updateInfo: { version: app.getVersion() } })
+  assert.equal((await updates.check()).latestVersion, null)
+  assert.equal((await updates.downloadAndInstall()).status, 'current')
+})
+
+test('explicit install reports progress, deduplicates calls and retries the correct stage', async () => {
+  const gate = Promise.withResolvers()
+  let downloads = 0, installs = 0
+  const updates = fixture({
+    downloadUpdate() {
+      downloads++
+      if (downloads === 1) throw new Error('Download interrupted')
+      return gate.promise
+    },
+    quitAndInstall(silent, restart) {
+      assert.ok(silent && restart)
+      installs++
+    },
+  })
+  await updates.check()
+  let state = await updates.downloadAndInstall()
+  assert.equal(state.status, 'error')
+  assert.equal(state.error, 'Download interrupted')
+  assert.equal(state.latestVersion, '1.2.0')
+  const retry = updates.downloadAndInstall()
+  assert.equal(updates.downloadAndInstall(), retry)
+  assert.equal(updates.check(), retry)
+  assert.equal(updates.getState().progress, 0)
+  updates.updater.emit('download-progress', { percent: 28.9 })
+  assert.equal(updates.getState().progress, 29)
+  assert.equal(installs, 0)
+  gate.resolve([])
+  assert.equal((await retry).status, 'downloaded')
+  assert.equal((await updates.downloadAndInstall()).progress, 100)
+  assert.equal(installs, 1)
+  updates.updater.emit('error', new Error('Installer did not start'))
+  state = updates.getState()
+  assert.equal(state.status, 'error')
+  assert.equal(state.latestVersion, '1.2.0')
+  assert.equal((await updates.check()).status, 'available')
+  await updates.downloadAndInstall()
+  assert.equal(installs, 2)
+  assert.equal(downloads, 2)
+  assert.ok(updates.changes.some(s => s.progress === 29))
+})

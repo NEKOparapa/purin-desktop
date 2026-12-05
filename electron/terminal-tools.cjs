@@ -225,4 +225,4 @@ class TerminalToolClient {
   }
 }
 
-module.exports = { availableTools, secureTransport, runCommand, TerminalToolClient }
+module.exports = { availableTools, secureTransport, runCommand, TerminalToolClient, killTree, outputBuffer }

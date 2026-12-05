@@ -1,0 +1,143 @@
+name: Desktop release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || !github.event.deleted
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: win
+          - os: macos-latest
+            platform: mac
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - name: Check release version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [[ ! "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::Expected a stable major.minor.patch version in package.json"
+            exit 1
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::The Git tag must be v$version"
+            exit 1
+          fi
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+      - name: Build Windows installer
+        if: matrix.platform == 'win'
+        env:
+          WIN_CSC_LINK: ${{ github.event_name == 'push' && secrets.WIN_CSC_LINK || '' }}
+          WIN_CSC_KEY_PASSWORD: ${{ github.event_name == 'push' && secrets.WIN_CSC_KEY_PASSWORD || '' }}
+        run: |
+          options=()
+          if [[ -n "$WIN_CSC_LINK" ]]; then options+=(-c.forceCodeSigning=true); fi
+          npx --no-install electron-builder --win --x64 --arm64 --publish never "${options[@]}"
+
+      - name: Check macOS distribution credentials
+        id: mac_signing
+        if: matrix.platform == 'mac'
+        env:
+          READY: >-
+            ${{ github.event_name == 'push' && secrets.CSC_LINK != '' && secrets.CSC_KEY_PASSWORD != '' &&
+            secrets.APPLE_ID != '' && secrets.APPLE_APP_SPECIFIC_PASSWORD != '' && secrets.APPLE_TEAM_ID != '' }}
+        run: echo "ready=$READY" >> "$GITHUB_OUTPUT"
+      - name: Build ad-hoc macOS preview
+        if: matrix.platform == 'mac' && steps.mac_signing.outputs.ready != 'true'
+        run: npx --no-install electron-builder --mac --universal --publish never -c.mac.identity=- -c.mac.notarize=false
+      - name: Sign and notarize macOS release
+        if: matrix.platform == 'mac' && steps.mac_signing.outputs.ready == 'true'
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          npx --no-install electron-builder --mac --universal --publish never -c.forceCodeSigning=true
+          app=release/mac-universal/Purin.app
+          codesign --verify --deep --strict "$app"
+          spctl --assess --type execute "$app"
+          xcrun stapler validate "$app"
+      - name: Verify both macOS architectures
+        if: matrix.platform == 'mac'
+        run: lipo release/mac-universal/Purin.app/Contents/MacOS/Purin -verify_arch x86_64 arm64
+      - name: Verify updater feed and file hashes
+        run: node scripts/verify-release.cjs ${{ matrix.platform }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-${{ matrix.platform }}
+          if-no-files-found: error
+          overwrite: true
+          compression-level: 0
+          path: |
+            release/*.exe
+            release/*.dmg
+            release/*.zip
+            release/*.blockmap
+            release/latest*.yml
+      - name: Require signed macOS artifacts for publication
+        if: matrix.platform == 'mac' && github.event_name == 'push' && steps.mac_signing.outputs.ready != 'true'
+        run: |
+          echo "::error::Preview packages are available as Actions artifacts. Configure CSC_LINK, CSC_KEY_PASSWORD, APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD and APPLE_TEAM_ID, then rerun the failed jobs to publish."
+          exit 1
+
+  publish:
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: release-*
+          path: assets
+          merge-multiple: true
+      - name: Publish completed release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          test -s assets/latest.yml
+          test -s assets/latest-mac.yml
+          if draft=$(gh release view "$TAG" --json isDraft --jq .isDraft); then
+            if [[ "$draft" == false ]]; then
+              gh release view "$TAG" --json assets --jq '.assets[].name' > published-assets
+              for file in assets/*; do grep -Fxq "$(basename "$file")" published-assets; done
+              echo "Release $TAG already contains the expected assets."
+              exit 0
+            fi
+          else
+            gh release create "$TAG" --verify-tag --draft --title "Purin $TAG" --generate-notes
+          fi
+          gh release upload "$TAG" assets/* --clobber
+          gh release edit "$TAG" --draft=false

@@ -1,5 +1,9 @@
 appId: dev.purin.desktop
 productName: Purin
+publish:
+  provider: github
+  owner: NEKOparapa
+  repo: purin-desktop
 icon: public/app-icon.png
 afterPack: packaging/fix-win-icon.cjs
 directories:
@@ -15,9 +19,11 @@ win:
     - target: nsis
       arch: [x64, arm64]
 nsis:
+  artifactName: 'Purin-${version}-windows.${ext}'
   oneClick: false
   allowToChangeInstallationDirectory: true
 mac:
+  artifactName: 'Purin-${version}-mac-universal.${ext}'
   entitlements: packaging/entitlements.mac.plist
   entitlementsInherit: packaging/entitlements.mac.plist
   extendInfo:
@@ -26,4 +32,6 @@ mac:
   category: public.app-category.productivity
   target:
     - target: dmg
-      arch: [x64, arm64]
+      arch: [universal]
+    - target: zip
+      arch: [universal]

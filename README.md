@@ -28,6 +28,24 @@ Purin 的 Windows/macOS 桌面设备，使用 Electron、React 和 TypeScript。
 
 桌面端启动及运行期间会读取后端会话历史。滚动到顶部可加载更早的消息。后端清空后，桌面端下一次成功同步就会清除旧聊天。本机只保存待发送或待确认的请求与重试状态；发送超时后点击“重试发送”会复用原消息 ID。处理失败或中断时，可以点“重新提问”生成新请求。
 
+## 在对话中调用AI助手
+
+Purin 可以把项目任务交给这台电脑上的 Claude Code、ChatGPT（Codex）或 Google Antigravity。先在本机安装并登录要用的命令行工具。
+
+| 助手 | 本机准备 |
+| --- | --- |
+| Claude Code | 安装 Claude Code，运行 `claude auth login`。 |
+| ChatGPT（Codex） | 安装 Codex CLI，运行 `codex login`，选择用 ChatGPT 账号登录。 |
+| Google Antigravity | 安装支持流式 JSON 输入的 Antigravity CLI（`agy` 1.1.15 或以上），运行 `agy` 完成首次登录。 |
+
+1. 配对桌面设备，打开「设置 → 连接器 → AI助手」。
+2. 启用要使用的助手。刚安装完 CLI，可以点击「AI助手」标题右侧的刷新图标重新检测。如果修改过系统 PATH，请完全退出并重新打开 Purin。
+3. 回到对话，告诉 Purin 要使用哪个助手、完成什么任务。例如输入「让 Codex 阅读 `D:\Github\Purin\README.md`，告诉我怎么运行测试」。Purin 会把结果送回同一段对话。
+
+Purin 为每个设备连接自动准备工作目录。需要处理已有项目时，在消息中写明本机路径。助手能读取、修改哪些文件以及能否运行命令，取决于本机 CLI 的权限设置。
+
+每次派发会启动一个独立任务，最长运行 10 分钟，回传最多 8 KiB 的最终回复。停用助手会终止它正在执行的任务。请搭配包含「AI助手」连接器的 Purin 后端使用。
+
 ## 远程命令
 
 在“设备设置 → 设备工具”开启“命令行工具”。桌面端使用 HTTPS 或本机回环地址连接，以当前用户身份在用户主目录执行命令。Windows 提供已安装的 PowerShell 和 CMD，macOS 提供 `sh`。切换服务器、设备或令牌后，需要为新连接开启权限。
@@ -94,12 +112,24 @@ npm start
 ```sh
 npm run pack       # 当前系统的应用目录，输出 release/
 npm run dist:win   # Windows NSIS 安装包，x64 + arm64
-npm run dist:mac   # macOS DMG，Intel + Apple Silicon；在 macOS 上执行
+npm run dist:mac   # 在 macOS 上生成通用 DMG 安装包和更新用 ZIP
 ```
 
 Windows 本机预览程序位于 `release/win-unpacked/Purin.exe`，请保留整个目录。聊天窗口默认以 560×680 打开，小屏幕会自动缩小。可以拖动窗口顶部的空白处移动窗口，使用系统窗口按钮最小化、最大化或关闭窗口。macOS 保留原生菜单，关闭窗口后应用继续运行。Windows 关闭所有窗口时退出。
 
-当前构建使用 Electron 默认应用图标及本地未签名配置。
+## 版本和应用内更新
+
+桌面端的版本号取自 `package.json`。首版为 **0.0.1**，可在「设置 → 应用设置 → 版本更新」中查看。安装包和更新清单使用相同版本号，Git 标签为 `v0.0.1`。
+
+Windows 用户首次运行 NSIS 安装包，macOS 用户从 DMG 将 Purin 拖入「应用程序」。安装版启动时自动检查 GitHub Releases，也可以在「版本更新」手动检查。发现新版后，点击「下载并重启」即可查看下载进度，下载完成后安装并重新打开 Purin。更新操作独立于设备配对。下载失败时可在原处重试。已有的 Windows 解压预览版需要先安装一次正式安装包。
+
+### 在 GitHub 发布
+
+1. 将发布工作流和版本改动提交到桌面端仓库。第一次发布时，在该提交上执行 `git tag -a v0.0.1 -m "Purin 0.0.1"`，然后执行 `git push origin v0.0.1`。后续版本可在干净的分支运行 `npm version patch`、`npm version minor` 或 `npm version major`，再用 `git push origin HEAD --follow-tags` 推送版本提交和标签。
+2. 推送与 `package.json` 一致的 `vX.Y.Z` 标签会触发 **Desktop release**。Windows runner 构建一个支持 x64 和 ARM64 的 NSIS 安装包。macOS runner 构建支持 Intel 和 Apple Silicon 的通用 DMG 和 ZIP。工作流检查更新清单的版本、文件大小和 SHA-512，再把安装包、更新清单及差分下载文件放入同一份 GitHub Release。
+3. 正式发布前，在仓库 **Settings → Secrets and variables → Actions** 配置 macOS 凭据。`CSC_LINK` 保存 Base64 编码的 Developer ID Application 证书（含私钥的 .p12），`CSC_KEY_PASSWORD` 保存证书密码。`APPLE_ID`、`APPLE_APP_SPECIFIC_PASSWORD`、`APPLE_TEAM_ID` 用于 Apple 公证。Windows Authenticode 签名可用 `WIN_CSC_LINK` 和 `WIN_CSC_KEY_PASSWORD` 配置。macOS 自动更新需要签名。[electron-builder 更新说明](https://www.electron.build/v26/docs/features/auto-update/)
+
+通过 **Actions → Desktop release → Run workflow** 可以单独验证打包，并在该次运行的 Artifacts 下取得安装包。标签构建缺少 macOS 发布凭据时，两端的预览安装包仍可从 Artifacts 下载。配置好凭据后重新运行失败的任务，即可继续正式发布。[GitHub Actions 手动运行说明](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)
 
 ## 结构
 

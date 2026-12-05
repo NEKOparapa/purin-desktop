@@ -126,6 +126,7 @@ export interface AgentState {
   remoteIssue: string
   obsidianEnabled?: boolean
   macConnectors?: MacConnectorState[]
+  codingConnectors?: CodingConnectorState[]
   obsidianVaultPath?: string
   screenshotsEnabled: boolean
   screenshotIssue: string
@@ -180,6 +181,13 @@ export interface MacConnectorState {
   name: string
   description: string
   enabled: boolean
+}
+export interface CodingConnectorState {
+  id: 'coding_claude' | 'coding_codex' | 'coding_antigravity'
+  name: string
+  description: string
+  enabled: boolean
+  available: boolean
 }
 export interface ObsidianConnectorState {
   enabled: boolean
@@ -237,6 +245,13 @@ export interface ConnectorMutationResult {
   tool_count: number | null
   verify_error: string | null
 }
+export interface AppUpdateState {
+  status: 'disabled' | 'idle' | 'checking' | 'available' | 'current' | 'downloading' | 'downloaded' | 'error'
+  currentVersion: string
+  latestVersion: string | null
+  progress: number | null
+  error: string | null
+}
 export interface PetSnapshot {
   session: number
   workArea: PetRect
@@ -277,12 +292,21 @@ declare global {
       enterPetMode(): Promise<void>
       onPetSettings(callback: () => void): () => void
       state(): Promise<AgentState>
+      getUpdateState(): Promise<AppUpdateState>
+      checkForUpdate(): Promise<AppUpdateState>
+      downloadAndInstallUpdate(): Promise<AppUpdateState>
+      onUpdateState(callback: (state: AppUpdateState) => void): () => void
       configure(settings: Connection): Promise<void>
       pair(options: { value: string }): Promise<void>
       connectors(): Promise<ConnectorsSnapshot>
       onlineDevices?(): Promise<{ items: OnlineDevice[] }>
       setMacConnector?(options: {
         id: string
+        enabled: boolean
+        connectionRevision: number
+      }): Promise<void>
+      setCodingConnector(options: {
+        id: CodingConnectorState['id']
         enabled: boolean
         connectionRevision: number
       }): Promise<void>

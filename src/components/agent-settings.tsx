@@ -30,6 +30,7 @@ import {
 } from '@/lib/desktop'
 import { Button } from '@/components/ui/button'
 import { ConnectorSettings } from '@/components/connector-settings'
+import { AppUpdateSettings } from '@/components/app-update-settings'
 import { DialogTitle } from '@/components/ui/dialog'
 
 const sections = [
@@ -408,12 +409,14 @@ export function AgentSettings({
             revision={state.connectionRevision}
             remoteCommandsEnabled={state.remoteCommandsEnabled}
             macConnectors={state.macConnectors}
+            codingConnectors={state.codingConnectors}
             remoteTools={state.remoteTools}
             remoteIssue={state.remoteIssue}
           />
         )}
         {tab === 'appearance' && (
           <>
+            <AppUpdateSettings />
             <section className="connection-card" aria-labelledby="language-title">
               <header className="connection-card-header">
                 <h4 id="language-title">{t('界面语言')}</h4>

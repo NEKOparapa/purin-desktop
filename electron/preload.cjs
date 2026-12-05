@@ -10,6 +10,14 @@ contextBridge.exposeInMainWorld('purin', {
       ? 'dark'
       : 'light',
   state: () => ipcRenderer.invoke('agent:state'),
+  getUpdateState: () => ipcRenderer.invoke('agent:getUpdateState'),
+  checkForUpdate: () => ipcRenderer.invoke('agent:checkForUpdate'),
+  downloadAndInstallUpdate: () => ipcRenderer.invoke('agent:downloadAndInstallUpdate'),
+  onUpdateState(callback) {
+    const listener = (_event, state) => callback(state)
+    ipcRenderer.on('agent:updateState', listener)
+    return () => ipcRenderer.removeListener('agent:updateState', listener)
+  },
   enterPetMode: () => ipcRenderer.invoke('agent:enterPetMode'),
   onPetSettings(callback) {
     const listener = () => callback()
@@ -21,6 +29,7 @@ contextBridge.exposeInMainWorld('purin', {
   connectors: () => ipcRenderer.invoke('agent:connectors'),
   onlineDevices: () => ipcRenderer.invoke('agent:onlineDevices'),
   chooseObsidianVault: () => ipcRenderer.invoke('agent:chooseObsidianVault'),
+  setCodingConnector: options => ipcRenderer.invoke('agent:setCodingConnector', options),
   setObsidianConnector: (options) => ipcRenderer.invoke('agent:setObsidianConnector', options),
   ...(process.platform === 'darwin' && {
     setMacConnector: options => ipcRenderer.invoke('agent:setMacConnector', options),
