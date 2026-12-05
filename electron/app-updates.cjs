@@ -1,14 +1,16 @@
 const fs = require('node:fs')
 const path = require('node:path')
 
+const githubRepo = 'NEKOparapa/purin-desktop'
+
 function canUpdate(app, platform, resourcesPath) {
-  if (!app.isPackaged || !['win32', 'darwin'].includes(platform) || !resourcesPath ||
-      !fs.existsSync(path.join(resourcesPath, 'app-update.yml'))) return false
+  if (!app.isPackaged || !['win32', 'darwin'].includes(platform)) return false
   const exe = app.getPath('exe')
   if (platform === 'win32') {
     // Our NSIS installer puts the uninstaller alongside Purin; unpacked previews omit it.
     const uninstall = 'Uninstall ' + path.basename(exe, '.exe') + '.exe'
-    return fs.existsSync(path.join(path.dirname(exe), uninstall))
+    return Boolean(resourcesPath && fs.existsSync(path.join(resourcesPath, 'app-update.yml')) &&
+      fs.existsSync(path.join(path.dirname(exe), uninstall)))
   }
   if (exe.includes('/AppTranslocation/')) return false
   if (exe.startsWith('/Volumes/')) {
@@ -21,10 +23,38 @@ function canUpdate(app, platform, resourcesPath) {
   return true
 }
 
+function macDownloadUrl(version, assetName) {
+  return `https://github.com/${githubRepo}/releases/download/v${version}/${assetName}`
+}
+
+async function latestMacVersion(currentVersion, assetName, fetchRelease) {
+  const response = await fetchRelease(`https://api.github.com/repos/${githubRepo}/releases/latest`, {
+    headers: { Accept: 'application/vnd.github+json' },
+    signal: AbortSignal.timeout(15000),
+  })
+  if (!response.ok) throw new Error(`GitHub HTTP ${response.status}`)
+  const release = await response.json()
+  const stableTag = /^v((?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*))$/
+  const latest = stableTag.exec(release?.tag_name)?.[1]
+  if (!latest || release.draft !== false || release.prerelease !== false)
+    throw new Error('无法读取正式版信息。')
+  if (latest.localeCompare(currentVersion, 'en', { numeric: true }) <= 0) return null
+  const url = macDownloadUrl(latest, assetName)
+  if (!release.assets?.some(asset =>
+    asset.name === assetName && asset.state === 'uploaded' && asset.browser_download_url === url,
+  )) throw new Error('此版本缺少适用于这台 Mac 的安装包。')
+  return latest
+}
+
 function createAppUpdates({
   app, onChange = () => {}, updater, platform = process.platform,
   resourcesPath = process.resourcesPath, enabled = canUpdate(app, platform, resourcesPath),
+  arch = process.arch, fetchRelease = (...args) => require('electron').net.fetch(...args),
+  openExternal = url => require('electron').shell.openExternal(url),
 }) {
+  const manual = platform === 'darwin'
+  const macAssetName = manual && (arch === 'arm64' || app.runningUnderARM64Translation)
+    ? 'macOS-arm64.dmg' : 'macOS-x86_64.dmg'
   let state = {
     status: enabled ? 'idle' : 'disabled', currentVersion: app.getVersion(),
     latestVersion: null, progress: null, error: null,
@@ -70,6 +100,11 @@ function createAppUpdates({
     if (pending) return pending
     if (state.status === 'disabled' || installRequested) return Promise.resolve(getState())
     return run('checking', { latestVersion: null }, async () => {
+      if (manual) {
+        const latestVersion = await latestMacVersion(state.currentVersion, macAssetName, fetchRelease)
+        set(latestVersion ? 'available' : 'current', { latestVersion })
+        return
+      }
       let result
       try {
         result = await getClient().checkForUpdates()
@@ -92,6 +127,9 @@ function createAppUpdates({
     if (pending) return pending
     const { latestVersion } = state
     if (!latestVersion || installRequested) return Promise.resolve(getState())
+    if (manual) {
+      return run('available', {}, () => openExternal(macDownloadUrl(latestVersion, macAssetName)))
+    }
     const ready = downloadedVersion === latestVersion
     return run(ready ? 'downloaded' : 'downloading', { progress: ready ? 100 : 0 }, async () => {
       const activeClient = getClient()

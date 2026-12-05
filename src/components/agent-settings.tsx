@@ -416,7 +416,7 @@ export function AgentSettings({
         )}
         {tab === 'appearance' && (
           <>
-            <AppUpdateSettings />
+            <AppUpdateSettings manual={state.devicePlatform === 'macos'} />
             <section className="connection-card" aria-labelledby="language-title">
               <header className="connection-card-header">
                 <h4 id="language-title">{t('界面语言')}</h4>

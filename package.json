@@ -13,7 +13,9 @@
     "start": "electron . --preview",
     "pack": "npm run build && electron-builder --dir",
     "dist:win": "npm run build && electron-builder --win",
-    "dist:mac": "npm run build && electron-builder --mac"
+    "dist:mac": "npm run build && npm run package:mac:x64 && npm run package:mac:arm64",
+    "package:mac:x64": "electron-builder --mac dmg --x64 --publish never -c.dmg.artifactName=macOS-x86_64.dmg",
+    "package:mac:arm64": "electron-builder --mac dmg --arm64 --publish never"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

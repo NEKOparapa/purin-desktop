@@ -22,7 +22,15 @@ jobs:
           - os: windows-latest
             platform: win
           - os: macos-latest
-            platform: mac
+            platform: mac-x64
+            arch: x64
+            app: mac
+            asset: macOS-x86_64.dmg
+          - os: macos-latest
+            platform: mac-arm64
+            arch: arm64
+            app: mac-arm64
+            asset: macOS-arm64.dmg
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -62,17 +70,17 @@ jobs:
 
       - name: Check macOS distribution credentials
         id: mac_signing
-        if: matrix.platform == 'mac'
+        if: runner.os == 'macOS'
         env:
           READY: >-
             ${{ github.event_name == 'push' && secrets.CSC_LINK != '' && secrets.CSC_KEY_PASSWORD != '' &&
             secrets.APPLE_ID != '' && secrets.APPLE_APP_SPECIFIC_PASSWORD != '' && secrets.APPLE_TEAM_ID != '' }}
         run: echo "ready=$READY" >> "$GITHUB_OUTPUT"
-      - name: Build ad-hoc macOS preview
-        if: matrix.platform == 'mac' && steps.mac_signing.outputs.ready != 'true'
-        run: npx --no-install electron-builder --mac --universal --publish never -c.mac.identity=- -c.mac.notarize=false
+      - name: Build ad-hoc macOS installer
+        if: runner.os == 'macOS' && steps.mac_signing.outputs.ready != 'true'
+        run: npm run package:mac:${{ matrix.arch }} -- -c.mac.identity=- -c.mac.notarize=false
       - name: Sign and notarize macOS release
-        if: matrix.platform == 'mac' && steps.mac_signing.outputs.ready == 'true'
+        if: runner.os == 'macOS' && steps.mac_signing.outputs.ready == 'true'
         env:
           CSC_LINK: ${{ secrets.CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
@@ -80,33 +88,32 @@ jobs:
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
-          npx --no-install electron-builder --mac --universal --publish never -c.forceCodeSigning=true
-          app=release/mac-universal/Purin.app
+          npm run package:mac:${{ matrix.arch }} -- -c.forceCodeSigning=true
+          app=release/${{ matrix.app }}/Purin.app
           codesign --verify --deep --strict "$app"
           spctl --assess --type execute "$app"
           xcrun stapler validate "$app"
-      - name: Verify both macOS architectures
-        if: matrix.platform == 'mac'
-        run: lipo release/mac-universal/Purin.app/Contents/MacOS/Purin -verify_arch x86_64 arm64
-      - name: Verify updater feed and file hashes
+      - name: Verify installer and version
         run: node scripts/verify-release.cjs ${{ matrix.platform }}
       - uses: actions/upload-artifact@v7
+        if: runner.os == 'Windows'
+        with:
+          name: release-win
+          if-no-files-found: error
+          overwrite: true
+          compression-level: 0
+          path: |
+            release/windows.exe
+            release/windows.exe.blockmap
+            release/latest.yml
+      - uses: actions/upload-artifact@v7
+        if: runner.os == 'macOS'
         with:
           name: release-${{ matrix.platform }}
           if-no-files-found: error
           overwrite: true
           compression-level: 0
-          path: |
-            release/*.exe
-            release/*.dmg
-            release/*.zip
-            release/*.blockmap
-            release/latest*.yml
-      - name: Require signed macOS artifacts for publication
-        if: matrix.platform == 'mac' && github.event_name == 'push' && steps.mac_signing.outputs.ready != 'true'
-        run: |
-          echo "::error::Preview packages are available as Actions artifacts. Configure CSC_LINK, CSC_KEY_PASSWORD, APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD and APPLE_TEAM_ID, then rerun the failed jobs to publish."
-          exit 1
+          path: release/${{ matrix.asset }}
 
   publish:
     needs: build
@@ -125,19 +132,35 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
+          MAC_SIGNED: >-
+            ${{ secrets.CSC_LINK != '' && secrets.CSC_KEY_PASSWORD != '' &&
+            secrets.APPLE_ID != '' && secrets.APPLE_APP_SPECIFIC_PASSWORD != '' && secrets.APPLE_TEAM_ID != '' }}
         run: |
           set -euo pipefail
-          test -s assets/latest.yml
-          test -s assets/latest-mac.yml
+          files=(windows.exe macOS-x86_64.dmg macOS-arm64.dmg latest.yml windows.exe.blockmap)
+          for file in "${files[@]}"; do test -s "assets/$file"; done
+          url="$GITHUB_SERVER_URL/$GH_REPO/releases/download/$TAG"
+          cat > release-notes.md <<EOF
+          ## 下载
+
+          - [Windows（x64 和 ARM64）]($url/windows.exe)
+          - [macOS（Intel）]($url/macOS-x86_64.dmg)
+          - [macOS（Apple 芯片）]($url/macOS-arm64.dmg)
+
+          Windows 安装版可以在「设置 → 应用设置 → 版本更新」中下载并重启更新。macOS 请下载对应架构的 DMG，退出 Purin 后替换「应用程序」中的旧版本。
+          EOF
+          if [[ "$MAC_SIGNED" != true ]]; then
+            echo '此版本的 macOS 安装包采用临时签名，未经 Apple 公证，首次启动时系统可能会拦截。' >> release-notes.md
+          fi
           if draft=$(gh release view "$TAG" --json isDraft --jq .isDraft); then
             if [[ "$draft" == false ]]; then
               gh release view "$TAG" --json assets --jq '.assets[].name' > published-assets
-              for file in assets/*; do grep -Fxq "$(basename "$file")" published-assets; done
+              for file in "${files[@]}"; do grep -Fxq "$file" published-assets; done
               echo "Release $TAG already contains the expected assets."
               exit 0
             fi
           else
-            gh release create "$TAG" --verify-tag --draft --title "Purin $TAG" --generate-notes
+            gh release create "$TAG" --verify-tag --draft --title "Purin $TAG" --notes-file release-notes.md
           fi
-          gh release upload "$TAG" assets/* --clobber
-          gh release edit "$TAG" --draft=false
+          (cd assets && gh release upload "$TAG" "${files[@]}" --clobber)
+          gh release edit "$TAG" --notes-file release-notes.md --draft=false

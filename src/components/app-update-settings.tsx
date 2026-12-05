@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button'
 import type { AppUpdateState } from '@/lib/desktop'
 import { t, translateKnown } from '@/lib/i18n'
 
-export function AppUpdateSettings() {
+export function AppUpdateSettings({ manual }: { manual: boolean }) {
   const api = window.purin
   const [update, setUpdate] = useState<AppUpdateState | null>(null)
   const [readFailed, setReadFailed] = useState(false)
@@ -42,6 +42,7 @@ export function AppUpdateSettings() {
   const inProgress =
     status === 'checking' || status === 'downloading' || status === 'downloaded'
   const failed = readFailed || status === 'error'
+  const installLabel = manual ? t('下载安装包') : t(failed ? '重试下载并重启' : '下载并重启')
   const progress =
     update?.progress == null ? undefined : Math.round(update.progress)
 
@@ -73,6 +74,8 @@ export function AppUpdateSettings() {
       : t('更新失败，请重试。')
   else if (status === 'checking') message = t('正在检查更新…')
   else if (status === 'current') message = t('已是最新版本。')
+  else if (status === 'available' && manual)
+    message = t('下载后退出 Purin，打开 DMG，将新版 Purin 拖入“应用程序”完成更新。')
   else if (status === 'downloading')
     message =
       progress == null
@@ -100,7 +103,7 @@ export function AppUpdateSettings() {
             onClick={() => void act()}
           >
             {canInstall && !readFailed
-              ? t(failed ? '重试下载并重启' : '下载并重启')
+              ? installLabel
               : t(failed ? '重试' : '检查更新')}
           </Button>
         )}

@@ -19,11 +19,12 @@ win:
     - target: nsis
       arch: [x64, arm64]
 nsis:
-  artifactName: 'Purin-${version}-windows.${ext}'
+  artifactName: windows.exe
+  buildUniversalInstaller: true
   oneClick: false
   allowToChangeInstallationDirectory: true
 mac:
-  artifactName: 'Purin-${version}-mac-universal.${ext}'
+  artifactName: 'macOS-${arch}.${ext}'
   entitlements: packaging/entitlements.mac.plist
   entitlementsInherit: packaging/entitlements.mac.plist
   extendInfo:
@@ -32,6 +33,6 @@ mac:
   category: public.app-category.productivity
   target:
     - target: dmg
-      arch: [universal]
-    - target: zip
-      arch: [universal]
+      arch: [x64, arm64]
+dmg:
+  writeUpdateInfo: false

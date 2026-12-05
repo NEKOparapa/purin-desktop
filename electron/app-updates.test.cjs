@@ -16,7 +16,9 @@ function fixture(methods = {}) {
     quitAndInstall() {},
   }, methods)
   const changes = []
-  const controller = createAppUpdates({ app, updater, enabled: true, onChange: state => changes.push(state) })
+  const controller = createAppUpdates({
+    app, updater, platform: 'win32', enabled: true, onChange: state => changes.push(state),
+  })
   return { updater, changes, ...controller }
 }
 
@@ -37,6 +39,57 @@ test('development, unsupported platforms and unpacked Windows previews cannot up
   assert.equal(create().getState().status, 'idle')
   fs.unlinkSync(path.join(dir, 'app-update.yml'))
   assert.equal(create().getState().status, 'disabled')
+})
+
+test('installed Macs check stable releases and open the matching DMG only when requested', async () => {
+  const repo = 'NEKOparapa/purin-desktop'
+  const base = `https://github.com/${repo}/releases/download/v0.0.10/`
+  const names = ['macOS-x86_64.dmg', 'macOS-arm64.dmg']
+  const release = {
+    tag_name: 'v0.0.10', draft: false, prerelease: false,
+    assets: names.map(name => ({ name, state: 'uploaded', browser_download_url: base + name })),
+  }
+  for (const [arch, translated, name] of [
+    ['x64', false, names[0]], ['x64', true, names[1]], ['arm64', false, names[1]],
+  ]) {
+    let opened
+    const updates = createAppUpdates({
+      platform: 'darwin', arch,
+      app: {
+        isPackaged: true, getPath: () => '/Applications/Purin.app/Contents/MacOS/Purin',
+        getVersion: () => '0.0.9', runningUnderARM64Translation: translated,
+      },
+      fetchRelease: async url => {
+        assert.equal(url, `https://api.github.com/repos/${repo}/releases/latest`)
+        return Response.json(release)
+      },
+      openExternal: async url => { opened = url },
+    })
+    assert.equal((await updates.check()).latestVersion, '0.0.10')
+    assert.equal(opened, undefined)
+    assert.equal((await updates.downloadAndInstall()).status, 'available')
+    assert.equal(opened, base + name)
+  }
+})
+
+test('Mac checks handle older releases and reject mismatched assets without opening a URL', async () => {
+  let release = { tag_name: 'v0.0.1', draft: false, prerelease: false, assets: [] }
+  const updates = createAppUpdates({
+    app, platform: 'darwin', arch: 'arm64', enabled: true,
+    fetchRelease: async () => Response.json(release),
+    openExternal: async () => assert.fail('no valid update was found'),
+  })
+  assert.equal((await updates.check()).status, 'current')
+  release = { ...release, tag_name: 'v1.0.0', assets: [
+    { name: 'macOS-arm64.dmg', state: 'uploaded', browser_download_url: 'https://example.com/other.dmg' },
+  ] }
+  for (const tag_name of ['v1.0.0', 'v2.0.0-beta.1']) {
+    release.tag_name = tag_name
+    const state = await updates.check()
+    assert.equal(state.status, 'error')
+    assert.equal(state.latestVersion, null)
+    assert.equal((await updates.downloadAndInstall()).status, 'error')
+  }
 })
 
 test('concurrent checks share one request and never download a discovered update automatically', async () => {
