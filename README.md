@@ -123,9 +123,7 @@ Windows 本机预览程序位于 `release/win-unpacked/Purin.exe`，请保留整
 
 Windows 首次安装请运行 `Purin-windows.exe`，同一个安装包支持 x64 和 ARM64。安装版启动时检查 GitHub Releases，也可以在「版本更新」手动检查。发现新版后，点击「下载并重启」，下载完成后会自动安装并重新打开 Purin。
 
-Intel Mac 使用 `Purin-macOS-x86_64.dmg`，Apple 芯片 Mac 使用 `Purin-macOS-arm64.dmg`。打开 DMG，将 Purin 拖入「应用程序」。更新时请退出 Purin 后替换旧版本。分架构版本在「版本更新」中可打开相应的新版安装包。[桌面端下载](https://github.com/NEKOparapa/purin-desktop/releases/latest)
-
-已安装桌面版 v0.0.2 或更早版本的 Mac 用户，请从上方发布页手动下载下一版。更新后即可在应用内打开带 `Purin-` 前缀的 DMG。
+Intel Mac 使用 `Purin-macOS-x86_64.dmg`，Apple 芯片 Mac 使用 `Purin-macOS-arm64.dmg`。在「版本更新」中可打开适用于这台 Mac 的新版安装包。打开 DMG，退出 Purin 后将新版拖入「应用程序」。[桌面端下载](https://github.com/NEKOparapa/purin-desktop/releases/latest)
 
 ### 在 GitHub 发布
 
