@@ -105,6 +105,9 @@ input,
 textarea {
   min-width: 0;
 }
+:is(input, textarea):read-write {
+  cursor: url('./assets/text-cursor.svg') 8 8, text;
+}
 ::selection {
   background: var(--primary);
   color: var(--on-primary);

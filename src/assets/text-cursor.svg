@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 17 17" fill="none" stroke-linecap="round">
+  <defs>
+    <path id="ibeam" d="M5.5 2.5h6m-3 0v12m-3 0h6"/>
+  </defs>
+  <use href="#ibeam" stroke="#fff" stroke-width="3"/>
+  <use href="#ibeam" stroke="#333"/>
+</svg>
