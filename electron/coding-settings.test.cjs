@@ -4,13 +4,67 @@ const os = require('node:os')
 const path = require('node:path')
 const test = require('node:test')
 const { DesktopAgent } = require('./agent.cjs')
+const codingInstaller = require('./coding-install.cjs')
 
 const id = 'coding_claude'
 const connection = { url: 'https://desktop.unit.test', deviceId: 'desk', token: 'test-token' }
 const settle = () => new Promise(resolve => setImmediate(resolve))
 
+test('install and update refresh the local assistant without pairing or granting access', async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'purin-assistant-install-'))
+  const bin = path.join(root, 'bin')
+  fs.mkdirSync(bin)
+  const originalPath = process.env.PATH
+  process.env.PATH = bin
+  const changes = []
+  const agent = new DesktopAgent(root, {}, () => {}, state => changes.push(state))
+  t.after(() => {
+    agent.close()
+    if (originalPath === undefined) delete process.env.PATH
+    else process.env.PATH = originalPath
+    fs.rmSync(root, { recursive: true, force: true })
+  })
+  const id = 'coding_antigravity'
+  const row = () => agent.state().codingConnectors.find(tool => tool.id === id)
+  const detected = agent.profile.codingConnectors.find(tool => tool.id === id)
+  detected.available = false
+  assert.throws(() => agent.installCodingConnector({ id: 'unknown' }), /无效/)
+  let resume
+  const wait = new Promise(resolve => { resume = resolve })
+  const installer = t.mock.method(codingInstaller, 'installCodingCli', async which => {
+    assert.equal(which, id)
+    await wait
+    const exe = path.join(bin, process.platform === 'win32' ? 'agy.exe' : 'agy')
+    fs.writeFileSync(exe, '', { mode: 0o755 })
+  })
+  const first = agent.installCodingConnector({ id })
+  assert.equal(agent.installCodingConnector({ id }), first)
+  assert.equal(row().installStatus, 'installing')
+  resume()
+  await first
+  assert.ok(row().available)
+  assert.equal(row().installStatus, 'installed')
+  assert.equal(installer.mock.callCount(), 1)
+  assert.equal(row().enabled, false)
+  assert.equal(agent.state().configured, false)
+
+  installer.mock.mockImplementationOnce(async () => { throw new Error('network offline') })
+  const failed = agent.installCodingConnector({ id })
+  assert.equal(row().installStatus, 'updating')
+  await assert.rejects(failed, /network offline/)
+  assert.equal(row().installStatus, 'error')
+  assert.equal(row().installError, 'network offline')
+  assert.ok(row().available)
+  await agent.installCodingConnector({ id })
+  assert.equal(row().installStatus, 'updated')
+  assert.equal(row().installError, undefined)
+  assert.equal(row().enabled, false)
+  assert.equal(changes.at(-1).codingConnectors.find(tool => tool.id === id).installStatus, 'updated')
+})
+
 test('coding assistants run immediately after enablement and grants belong to one connection', async t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'purin-coding-settings-'))
+  t.mock.method(os, 'homedir', () => root)
   const bin = path.join(root, 'bin')
   fs.mkdirSync(bin)
   const echo = "process.stdout.write(JSON.stringify([process.cwd(), require('node:fs').readFileSync(0, 'utf8')]))"

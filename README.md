@@ -30,16 +30,16 @@ Purin 的 Windows/macOS 桌面设备，使用 Electron、React 和 TypeScript。
 
 ## 在对话中调用AI助手
 
-Purin 可以把项目任务交给这台电脑上的 Claude Code、ChatGPT（Codex）或 Google Antigravity。先在本机安装并登录要用的命令行工具。
+在桌面端「设置 → 连接器 → AI助手」中，点击对应助手的「安装」，Purin 会从官方渠道下载命令行工具，并在完成后重新检测。已安装的助手可以点击「更新」。安装后，在终端完成首次登录。
 
-| 助手 | 本机准备 |
+| 助手 | 首次登录 |
 | --- | --- |
-| Claude Code | 安装 Claude Code，运行 `claude auth login`。 |
-| ChatGPT（Codex） | 安装 Codex CLI，运行 `codex login`，选择用 ChatGPT 账号登录。 |
-| Google Antigravity | 安装支持流式 JSON 输入的 Antigravity CLI（`agy` 1.1.15 或以上），运行 `agy` 完成首次登录。 |
+| [Claude Code](https://code.claude.com/docs/en/setup) | 运行 `claude auth login`。 |
+| [ChatGPT（Codex）](https://developers.openai.com/codex/cli/) | 运行 `codex login`，使用 ChatGPT 账号登录。 |
+| [Google Antigravity](https://antigravity.google/docs/cli/tutorial/) | 运行 `agy` 完成首次设置和登录。已有安装需要支持流式 JSON 的 CLI（1.1.15 或以上）。 |
 
 1. 配对桌面设备，打开「设置 → 连接器 → AI助手」。
-2. 启用要使用的助手。刚安装完 CLI，可以点击「AI助手」标题右侧的刷新图标重新检测。如果修改过系统 PATH，请完全退出并重新打开 Purin。
+2. 启用已登录的助手。如果是在 Purin 之外安装的，可以点击「AI助手」标题右侧的刷新图标重新检测。
 3. 回到对话，告诉 Purin 要使用哪个助手、完成什么任务。例如输入「让 Codex 阅读 `D:\Github\Purin\README.md`，告诉我怎么运行测试」。Purin 会把结果送回同一段对话。
 
 Purin 为每个设备连接自动准备工作目录。需要处理已有项目时，在消息中写明本机路径。助手能读取、修改哪些文件以及能否运行命令，取决于本机 CLI 的权限设置。

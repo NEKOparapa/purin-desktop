@@ -58,7 +58,35 @@ function npmLaunch(dir, command, dirs) {
   return null
 }
 
-function findLaunch(command, dirs) {
+function commandFor(id) {
+  const agent = catalog.find(row => row.id === id)
+  return agent ? codingProviderInvocation(agent.provider, '').command : null
+}
+
+// These are the launcher locations written by each vendor's standalone installer.
+// Desktop apps may be running with the PATH they inherited before the install.
+function nativeCodingPath(id) {
+  const command = commandFor(id)
+  if (!command) return null
+  const windows = process.platform === 'win32'
+  let dir = path.join(os.homedir(), '.local', 'bin')
+  if (command === 'codex' && process.env.CODEX_INSTALL_DIR?.trim()) {
+    dir = process.env.CODEX_INSTALL_DIR
+  } else if (windows && (command === 'codex' || command === 'agy')) {
+    if (!process.env.LOCALAPPDATA) return null
+    dir = command === 'codex'
+      ? path.join(process.env.LOCALAPPDATA, 'Programs', 'OpenAI', 'Codex', 'bin')
+      : path.join(process.env.LOCALAPPDATA, 'agy', 'bin')
+  }
+  if (!path.isAbsolute(dir) || (windows && path.parse(dir).root.length < 3)) return null
+  return path.join(dir, windows ? command + '.exe' : command)
+}
+
+function resolveCodingLaunch(id, dirs = searchDirs()) {
+  const command = commandFor(id)
+  if (!command) return null
+  const native = nativeCodingPath(id)
+  if (native && executable(native)) return { file: native, prefix: [] }
   for (const dir of dirs) {
     const file = path.join(dir, process.platform === 'win32' ? command + '.exe' : command)
     if (executable(file)) return { file, prefix: [] }
@@ -72,9 +100,9 @@ function findLaunch(command, dirs) {
 
 function codingConnectors(enabledIds = []) {
   const dirs = searchDirs()
-  return catalog.map(({ id, provider, name, description }) => ({
+  return catalog.map(({ id, name, description }) => ({
     id, name, description, enabled: Array.isArray(enabledIds) && enabledIds.includes(id),
-    available: !!findLaunch(codingProviderInvocation(provider, '').command, dirs),
+    available: !!resolveCodingLaunch(id, dirs),
   }))
 }
 
@@ -104,7 +132,7 @@ async function runCodingTool(defaultTaskDir, call, signal) {
   try {
     const invocation = codingProviderInvocation(agent.provider, args.prompt)
     const dirs = searchDirs()
-    const launch = findLaunch(invocation.command, dirs)
+    const launch = resolveCodingLaunch(agent.id, dirs)
     if (!launch) return failure(`未找到 ${agent.name}，请在本机安装 ${invocation.command} 并完成登录`)
     try {
       fs.mkdirSync(defaultTaskDir, { recursive: true, mode: 0o700 })
@@ -113,7 +141,7 @@ async function runCodingTool(defaultTaskDir, call, signal) {
     }
     const env = { ...process.env }
     const pathKey = Object.keys(env).find(key => key.toUpperCase() === 'PATH') || 'PATH'
-    env[pathKey] = dirs.join(path.delimiter)
+    env[pathKey] = [...new Set([...dirs, path.dirname(launch.file)])].join(path.delimiter)
     return await new Promise(resolve => {
       const child = spawn(launch.file, [...launch.prefix, ...invocation.args], {
         cwd: defaultTaskDir, env, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true, detached: process.platform !== 'win32',
@@ -181,4 +209,4 @@ async function runCodingTool(defaultTaskDir, call, signal) {
   }
 }
 
-module.exports = { codingConnectors, runCodingTool }
+module.exports = { codingConnectors, nativeCodingPath, resolveCodingLaunch, runCodingTool }

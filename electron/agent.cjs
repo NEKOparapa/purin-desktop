@@ -19,6 +19,7 @@ const { availableTools, secureTransport, TerminalToolClient } = require('./termi
 const { detectObsidianVaults, inspectVault, runObsidianTool } = require('./obsidian-connector.cjs')
 const { macConnectors, runMacTool } = require('./mac-connectors.cjs')
 const { codingConnectors, runCodingTool } = require('./coding-connectors.cjs')
+const codingInstaller = require('./coding-install.cjs')
 const { notificationPath, pageRoute, validatePage, validCalendarNotice, deliverPending } = require('./notifications.cjs')
 const devicePlatforms = { win32: 'windows', darwin: 'macos' }
 
@@ -182,6 +183,8 @@ class DesktopAgent {
     this.presentNotifications = presentNotifications
     this.screenshot = screenshot
     this.notify = notify
+    this.codingInstalls = new Map()
+    this.codingInstallController = new AbortController()
     fs.mkdirSync(dir, { recursive: true })
     this.configFile = path.join(dir, 'agent-settings.json')
     const settings = read(this.configFile, { url: 'http://127.0.0.1:8080' })
@@ -329,7 +332,10 @@ class DesktopAgent {
       remoteTools: p.remote?.tools || [],
       remoteIssue: p.remote?.issue || '',
       macConnectors: macConnectors(p.macConnectorIds, { includeUnsupported: true }),
-      codingConnectors: p.codingConnectors,
+      codingConnectors: this.codingInstalls?.size ? p.codingConnectors.map(row => {
+        const operation = this.codingInstalls.get(row.id)
+        return operation ? { ...row, installStatus: operation.status, installError: operation.error } : row
+      }) : p.codingConnectors,
       obsidianEnabled: !!p.obsidianEnabled,
       obsidianVaultPath: p.obsidianVaultPath || '',
       collecting: !!p.collecting,
@@ -768,15 +774,23 @@ class DesktopAgent {
     }
   }
 
-  async connectors() {
+  refreshCodingConnectors() {
     const p = this.profile
     const detected = codingConnectors(p.codingConnectorIds)
     const changed = detected.filter(row =>
       p.codingConnectors.find(previous => previous.id === row.id)?.available !== row.available)
     if (changed.length) {
+      for (const { id } of changed) {
+        if (!this.codingInstalls.get(id)?.pending) this.codingInstalls.delete(id)
+      }
       p.codingConnectors = detected
       this.updateDeviceConnectors(p, changed.map(row => row.id))
     }
+  }
+
+  async connectors() {
+    const p = this.profile
+    this.refreshCodingConnectors()
     const obsidian = this.obsidianState(p)
     if (!p.token) return { items: [], obsidian }
     const data = await request(p, '/v1/connectors', undefined, p.controller.signal)
@@ -802,6 +816,35 @@ class DesktopAgent {
     this.savePreferences({ macConnectorIds: ids })
     p.macConnectorIds = ids
     this.updateDeviceConnectors(p, [id])
+  }
+
+  installCodingConnector({ id } = {}) {
+    const tool = this.profile.codingConnectors.find(row => row.id === id)
+    if (!tool) throw new Error('无效的AI助手')
+    const pending = this.codingInstalls.get(id)?.pending
+    if (pending) return pending
+
+    const operation = { status: tool.available ? 'updating' : 'installing' }
+    operation.pending = Promise.resolve().then(async () => {
+      try {
+        await codingInstaller.installCodingCli(id, { signal: this.codingInstallController.signal })
+        this.refreshCodingConnectors()
+        if (!this.profile.codingConnectors.find(row => row.id === id)?.available)
+          throw new Error('安装完成后仍未检测到 CLI，请重试。')
+        operation.status = tool.available ? 'updated' : 'installed'
+      } catch (error) {
+        operation.status = 'error'
+        operation.error = error.message || '安装失败，请重试。'
+        this.refreshCodingConnectors()
+        throw error
+      } finally {
+        delete operation.pending
+        this.publish()
+      }
+    })
+    this.codingInstalls.set(id, operation)
+    this.publish()
+    return operation.pending
   }
 
   setCodingConnector({ id, enabled, connectionRevision } = {}) {
@@ -1591,6 +1634,7 @@ class DesktopAgent {
   }
 
   close() {
+    this.codingInstallController?.abort()
     this.finishWindow()
     this.inputTracker?.reset()
     closeInputProbe()

@@ -227,6 +227,7 @@ function start() {
     onlineDevices: 'onlineDevices',
     setObsidianConnector: 'setObsidianConnector',
     setCodingConnector: 'setCodingConnector',
+    installCodingConnector: 'installCodingConnector',
     ...(process.platform === 'darwin' && { setMacConnector: 'setMacConnector' }),
     addMcpConnector: 'addMcpConnector',
     saveConnectorCredentials: 'saveConnectorCredentials',

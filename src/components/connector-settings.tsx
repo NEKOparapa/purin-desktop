@@ -519,6 +519,7 @@ export function ConnectorSettings({
           busy={busy || revision === undefined}
           refreshing={loading}
           onRefresh={reload}
+          onInstall={(id) => api.installCodingConnector({ id })}
           onToggle={(provider) => void toggleCodingConnector(provider)}
         />
       )}

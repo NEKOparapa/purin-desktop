@@ -30,6 +30,7 @@ contextBridge.exposeInMainWorld('purin', {
   onlineDevices: () => ipcRenderer.invoke('agent:onlineDevices'),
   chooseObsidianVault: () => ipcRenderer.invoke('agent:chooseObsidianVault'),
   setCodingConnector: options => ipcRenderer.invoke('agent:setCodingConnector', options),
+  installCodingConnector: ({ id }) => ipcRenderer.invoke('agent:installCodingConnector', { id }),
   setObsidianConnector: (options) => ipcRenderer.invoke('agent:setObsidianConnector', options),
   ...(process.platform === 'darwin' && {
     setMacConnector: options => ipcRenderer.invoke('agent:setMacConnector', options),

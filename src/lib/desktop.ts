@@ -188,6 +188,8 @@ export interface CodingConnectorState {
   description: string
   enabled: boolean
   available: boolean
+  installStatus?: 'installing' | 'updating' | 'installed' | 'updated' | 'error'
+  installError?: string
 }
 export interface ObsidianConnectorState {
   enabled: boolean
@@ -310,6 +312,7 @@ declare global {
         enabled: boolean
         connectionRevision: number
       }): Promise<void>
+      installCodingConnector(options: { id: CodingConnectorState['id'] }): Promise<void>
       chooseObsidianVault(): Promise<string | null>
       setObsidianConnector(options: {
         enabled: boolean

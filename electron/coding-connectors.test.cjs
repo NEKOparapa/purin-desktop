@@ -4,7 +4,7 @@ const os = require('node:os')
 const path = require('node:path')
 const test = require('node:test')
 const { setTimeout: delay } = require('node:timers/promises')
-const { codingConnectors, runCodingTool } = require('./coding-connectors.cjs')
+const { codingConnectors, nativeCodingPath, resolveCodingLaunch, runCodingTool } = require('./coding-connectors.cjs')
 
 const call = (prompt, seconds = 5) => ({ tool: 'coding_claude', arguments: { prompt }, timeout_seconds: seconds })
 const signal = new AbortController().signal
@@ -14,6 +14,7 @@ function fixture(t) {
   const cwd = path.join(fs.realpathSync.native(dir), 'private', '任务 with spaces')
   const bin = path.join(dir, 'bin with spaces')
   fs.mkdirSync(bin)
+  t.mock.method(os, 'homedir', () => dir)
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
   const previous = process.env.PATH
   process.env.PATH = [bin, path.dirname(process.execPath), previous].join(path.delimiter)
@@ -51,6 +52,52 @@ process.stdin.on('end', () => {
   }
   return cwd
 }
+
+test('detects freshly installed vendor launchers before older PATH copies without restarting', t => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'purin cli paths-'))
+  t.after(() => fs.rmSync(temp, { recursive: true, force: true }))
+  const inheritedBin = path.join(temp, 'old')
+  fs.mkdirSync(inheritedBin)
+  const home = path.join(temp, 'home')
+  const localAppData = path.join(home, 'AppData', 'Local')
+  t.mock.method(os, 'homedir', () => home)
+  const oldEnv = { PATH: process.env.PATH, LOCALAPPDATA: process.env.LOCALAPPDATA, CODEX_INSTALL_DIR: process.env.CODEX_INSTALL_DIR }
+  t.after(() => {
+    for (const [key, value] of Object.entries(oldEnv)) {
+      if (value === undefined) delete process.env[key]
+      else process.env[key] = value
+    }
+  })
+  process.env.PATH = inheritedBin
+  process.env.LOCALAPPDATA = localAppData
+  delete process.env.CODEX_INSTALL_DIR
+  const windows = process.platform === 'win32'
+  const homeBin = path.join(home, '.local', 'bin')
+  const cases = [
+    ['coding_claude', 'claude', homeBin],
+    ['coding_codex', 'codex', windows ? path.join(localAppData, 'Programs', 'OpenAI', 'Codex', 'bin') : homeBin],
+    ['coding_antigravity', 'agy', windows ? path.join(localAppData, 'agy', 'bin') : homeBin],
+  ]
+  for (const [id, command, binDir] of cases) {
+    const filename = command + (windows ? '.exe' : '')
+    const native = path.join(binDir, filename)
+    assert.equal(nativeCodingPath(id), native)
+    const previous = path.join(inheritedBin, filename)
+    fs.writeFileSync(previous, '', { mode: 0o755 })
+    assert.deepEqual(resolveCodingLaunch(id), { file: previous, prefix: [] })
+    fs.mkdirSync(binDir, { recursive: true })
+    fs.writeFileSync(native, '', { mode: 0o755 })
+    assert.deepEqual(resolveCodingLaunch(id), { file: native, prefix: [] })
+    assert.equal(codingConnectors().find(row => row.id === id).available, true)
+  }
+  assert.equal(process.env.PATH, inheritedBin)
+  process.env.CODEX_INSTALL_DIR = path.join(temp, 'custom codex')
+  assert.equal(nativeCodingPath('coding_codex'), path.join(process.env.CODEX_INSTALL_DIR, windows ? 'codex.exe' : 'codex'))
+  process.env.CODEX_INSTALL_DIR = 'relative'
+  assert.equal(nativeCodingPath('coding_codex'), null)
+  assert.equal(nativeCodingPath('constructor'), null)
+  assert.equal(resolveCodingLaunch('constructor'), null)
+})
 
 test('registered assistants take only a prompt and a 1–600 second deadline', async () => {
   const rows = codingConnectors(['coding_antigravity'])
