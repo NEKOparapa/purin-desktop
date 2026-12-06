@@ -54,7 +54,7 @@ function createAppUpdates({
 }) {
   const manual = platform === 'darwin'
   const macAssetName = manual && (arch === 'arm64' || app.runningUnderARM64Translation)
-    ? 'macOS-arm64.dmg' : 'macOS-x86_64.dmg'
+    ? 'Purin-macOS-arm64.dmg' : 'Purin-macOS-x86_64.dmg'
   let state = {
     status: enabled ? 'idle' : 'disabled', currentVersion: app.getVersion(),
     latestVersion: null, progress: null, error: null,

@@ -12,8 +12,8 @@ async function verifyWindows(output) {
   const load = async file => yaml.load(await readFile(path.join(output, file), 'utf8'))
   const manifest = await load('latest.yml')
   assert.equal(manifest.version, version, 'latest.yml version')
-  assert.equal(manifest.path, 'windows.exe', 'latest.yml path')
-  assert.deepEqual(manifest.files.map(file => file.url), ['windows.exe'], 'latest.yml files')
+  assert.equal(manifest.path, 'Purin-windows.exe', 'latest.yml path')
+  assert.deepEqual(manifest.files.map(file => file.url), ['Purin-windows.exe'], 'latest.yml files')
   const [file] = manifest.files
   const target = path.join(output, file.url)
   const installer = await stat(target)
@@ -31,13 +31,13 @@ async function verifyWindows(output) {
     assert.equal(feed.owner, 'NEKOparapa')
     assert.equal(feed.repo, 'purin-desktop')
   }
-  console.log('Verified latest.yml, windows.exe and both Windows update feeds')
+  console.log('Verified latest.yml, Purin-windows.exe and both Windows update feeds')
 }
 
 async function verifyMac(platform, output) {
   assert.equal(process.platform, 'darwin', 'Run the DMG verification on macOS')
   const arch = platform === 'mac-x64' ? 'x86_64' : 'arm64'
-  const image = path.resolve(output, 'macOS-' + arch + '.dmg')
+  const image = path.resolve(output, 'Purin-macOS-' + arch + '.dmg')
   const mount = await mkdtemp(path.join(os.tmpdir(), 'purin-release-'))
   let attached = false
   try {

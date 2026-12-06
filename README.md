@@ -112,7 +112,7 @@ npm start
 ```sh
 npm run pack       # 当前系统的应用目录，输出 release/
 npm run dist:win   # Windows NSIS 安装包，x64 + arm64
-npm run dist:mac   # 分别生成 macOS-x86_64.dmg 和 macOS-arm64.dmg
+npm run dist:mac   # 分别生成 Purin-macOS-x86_64.dmg 和 Purin-macOS-arm64.dmg
 ```
 
 Windows 本机预览程序位于 `release/win-unpacked/Purin.exe`，请保留整个目录。聊天窗口默认以 560×680 打开，小屏幕会自动缩小。可以拖动窗口顶部的空白处移动窗口，使用系统窗口按钮最小化、最大化或关闭窗口。macOS 保留原生菜单，关闭窗口后应用继续运行。Windows 关闭所有窗口时退出。
@@ -121,14 +121,16 @@ Windows 本机预览程序位于 `release/win-unpacked/Purin.exe`，请保留整
 
 桌面端的版本号取自 `package.json`，可在「设置 → 应用设置 → 版本更新」中查看。安装包和 Windows 更新清单使用同一版本号，对应的 Git 标签形如 `v0.0.2`。
 
-Windows 首次安装请运行 `windows.exe`，同一个安装包支持 x64 和 ARM64。安装版启动时检查 GitHub Releases，也可以在「版本更新」手动检查。发现新版后，点击「下载并重启」，下载完成后会自动安装并重新打开 Purin。
+Windows 首次安装请运行 `Purin-windows.exe`，同一个安装包支持 x64 和 ARM64。安装版启动时检查 GitHub Releases，也可以在「版本更新」手动检查。发现新版后，点击「下载并重启」，下载完成后会自动安装并重新打开 Purin。
 
-Intel Mac 使用 `macOS-x86_64.dmg`，Apple 芯片 Mac 使用 `macOS-arm64.dmg`。打开 DMG，将 Purin 拖入「应用程序」。更新时请退出 Purin 后替换旧版本。分架构版本在「版本更新」中可打开相应的新版安装包。[桌面端下载](https://github.com/NEKOparapa/purin-desktop/releases/latest)
+Intel Mac 使用 `Purin-macOS-x86_64.dmg`，Apple 芯片 Mac 使用 `Purin-macOS-arm64.dmg`。打开 DMG，将 Purin 拖入「应用程序」。更新时请退出 Purin 后替换旧版本。分架构版本在「版本更新」中可打开相应的新版安装包。[桌面端下载](https://github.com/NEKOparapa/purin-desktop/releases/latest)
+
+已安装桌面版 v0.0.2 或更早版本的 Mac 用户，请从上方发布页手动下载下一版。更新后即可在应用内打开带 `Purin-` 前缀的 DMG。
 
 ### 在 GitHub 发布
 
 1. 在干净的分支运行 `npm version patch`、`npm version minor` 或 `npm version major`，再用 `git push origin HEAD --follow-tags` 推送版本提交和标签。
-2. 推送与 `package.json` 一致的 `vX.Y.Z` 标签会触发 **Desktop release**。工作流在 macOS 上挂载两个 DMG，分别验证应用架构和版本，在 Windows 上校验安装包大小、SHA-512 和更新清单。发布页列出三个安装包，附件中另有自动更新使用的 `latest.yml` 和 `windows.exe.blockmap`。
+2. 推送与 `package.json` 一致的 `vX.Y.Z` 标签会触发 **Desktop release**。工作流在 macOS 上挂载两个 DMG，分别验证应用架构和版本，在 Windows 上校验安装包大小、SHA-512 和更新清单。发布页列出三个安装包，附件中另有自动更新使用的 `latest.yml` 和 `Purin-windows.exe.blockmap`。
 3. 可在仓库 **Settings → Secrets and variables → Actions** 配置 macOS 签名和公证。`CSC_LINK` 保存 Base64 编码的 Developer ID Application 证书（含私钥的 .p12），`CSC_KEY_PASSWORD` 保存证书密码。`APPLE_ID`、`APPLE_APP_SPECIFIC_PASSWORD` 和 `APPLE_TEAM_ID` 用于公证。缺少凭据时，工作流使用临时签名并在发布说明中注明。Windows Authenticode 签名可用 `WIN_CSC_LINK` 和 `WIN_CSC_KEY_PASSWORD` 配置。
 
 通过 **Actions → Desktop release → Run workflow** 可以单独验证打包，并在该次运行的 Artifacts 下取得安装包。[GitHub Actions 手动运行说明](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)

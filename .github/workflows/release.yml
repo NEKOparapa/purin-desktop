@@ -25,12 +25,12 @@ jobs:
             platform: mac-x64
             arch: x64
             app: mac
-            asset: macOS-x86_64.dmg
+            asset: Purin-macOS-x86_64.dmg
           - os: macos-latest
             platform: mac-arm64
             arch: arm64
             app: mac-arm64
-            asset: macOS-arm64.dmg
+            asset: Purin-macOS-arm64.dmg
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -103,8 +103,8 @@ jobs:
           overwrite: true
           compression-level: 0
           path: |
-            release/windows.exe
-            release/windows.exe.blockmap
+            release/Purin-windows.exe
+            release/Purin-windows.exe.blockmap
             release/latest.yml
       - uses: actions/upload-artifact@v7
         if: runner.os == 'macOS'
@@ -137,15 +137,15 @@ jobs:
             secrets.APPLE_ID != '' && secrets.APPLE_APP_SPECIFIC_PASSWORD != '' && secrets.APPLE_TEAM_ID != '' }}
         run: |
           set -euo pipefail
-          files=(windows.exe macOS-x86_64.dmg macOS-arm64.dmg latest.yml windows.exe.blockmap)
+          files=(Purin-windows.exe Purin-macOS-x86_64.dmg Purin-macOS-arm64.dmg latest.yml Purin-windows.exe.blockmap)
           for file in "${files[@]}"; do test -s "assets/$file"; done
           url="$GITHUB_SERVER_URL/$GH_REPO/releases/download/$TAG"
           cat > release-notes.md <<EOF
           ## 下载
 
-          - [Windows（x64 和 ARM64）]($url/windows.exe)
-          - [macOS（Intel）]($url/macOS-x86_64.dmg)
-          - [macOS（Apple 芯片）]($url/macOS-arm64.dmg)
+          - [Windows（x64 和 ARM64）]($url/Purin-windows.exe)
+          - [macOS（Intel）]($url/Purin-macOS-x86_64.dmg)
+          - [macOS（Apple 芯片）]($url/Purin-macOS-arm64.dmg)
 
           Windows 安装版可以在「设置 → 应用设置 → 版本更新」中下载并重启更新。macOS 请下载对应架构的 DMG，退出 Purin 后替换「应用程序」中的旧版本。
           EOF

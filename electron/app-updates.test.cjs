@@ -44,7 +44,7 @@ test('development, unsupported platforms and unpacked Windows previews cannot up
 test('installed Macs check stable releases and open the matching DMG only when requested', async () => {
   const repo = 'NEKOparapa/purin-desktop'
   const base = `https://github.com/${repo}/releases/download/v0.0.10/`
-  const names = ['macOS-x86_64.dmg', 'macOS-arm64.dmg']
+  const names = ['Purin-macOS-x86_64.dmg', 'Purin-macOS-arm64.dmg']
   const release = {
     tag_name: 'v0.0.10', draft: false, prerelease: false,
     assets: names.map(name => ({ name, state: 'uploaded', browser_download_url: base + name })),
@@ -81,7 +81,7 @@ test('Mac checks handle older releases and reject mismatched assets without open
   })
   assert.equal((await updates.check()).status, 'current')
   release = { ...release, tag_name: 'v1.0.0', assets: [
-    { name: 'macOS-arm64.dmg', state: 'uploaded', browser_download_url: 'https://example.com/other.dmg' },
+    { name: 'Purin-macOS-arm64.dmg', state: 'uploaded', browser_download_url: 'https://example.com/other.dmg' },
   ] }
   for (const tag_name of ['v1.0.0', 'v2.0.0-beta.1']) {
     release.tag_name = tag_name

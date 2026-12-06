@@ -19,12 +19,12 @@ win:
     - target: nsis
       arch: [x64, arm64]
 nsis:
-  artifactName: windows.exe
+  artifactName: Purin-windows.exe
   buildUniversalInstaller: true
   oneClick: false
   allowToChangeInstallationDirectory: true
 mac:
-  artifactName: 'macOS-${arch}.${ext}'
+  artifactName: 'Purin-macOS-${arch}.${ext}'
   entitlements: packaging/entitlements.mac.plist
   entitlementsInherit: packaging/entitlements.mac.plist
   extendInfo:
