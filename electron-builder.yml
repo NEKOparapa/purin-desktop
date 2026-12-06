@@ -6,6 +6,7 @@ publish:
   repo: purin-desktop
 icon: public/app-icon.png
 afterPack: packaging/fix-win-icon.cjs
+artifactBuildCompleted: packaging/windows-update-info.cjs
 directories:
   output: release
 files:
@@ -20,6 +21,7 @@ win:
       arch: [x64, arm64]
 nsis:
   artifactName: Purin-windows.exe
+  differentialPackage: false
   buildUniversalInstaller: true
   oneClick: false
   allowToChangeInstallationDirectory: true

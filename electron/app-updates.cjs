@@ -76,6 +76,7 @@ function createAppUpdates({
     client = updater || require('electron-updater').autoUpdater
     client.autoDownload = false
     client.autoInstallOnAppQuit = false
+    client.disableDifferentialDownload = true
     client.on('download-progress', ({ percent }) => {
       if (state.status !== 'downloading' || !Number.isFinite(percent)) return
       const progress = Math.max(0, Math.min(100, Math.round(percent)))

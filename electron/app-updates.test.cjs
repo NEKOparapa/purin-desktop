@@ -110,6 +110,7 @@ test('concurrent checks share one request and never download a discovered update
   assert.equal(checks, 1)
   assert.equal(updates.updater.autoDownload, false)
   assert.equal(updates.updater.autoInstallOnAppQuit, false)
+  assert.equal(updates.updater.disableDifferentialDownload, true)
   const snapshot = updates.getState()
   snapshot.currentVersion = 'changed'
   assert.equal(updates.getState().currentVersion, '0.0.1')

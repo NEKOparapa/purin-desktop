@@ -130,7 +130,7 @@ Intel Mac 使用 `Purin-macOS-x86_64.dmg`，Apple 芯片 Mac 使用 `Purin-macOS
 ### 在 GitHub 发布
 
 1. 在干净的分支运行 `npm version patch`、`npm version minor` 或 `npm version major`，再用 `git push origin HEAD --follow-tags` 推送版本提交和标签。
-2. 推送与 `package.json` 一致的 `vX.Y.Z` 标签会触发 **Desktop release**。工作流在 macOS 上挂载两个 DMG，分别验证应用架构和版本，在 Windows 上校验安装包大小、SHA-512 和更新清单。发布页列出三个安装包，附件中另有自动更新使用的 `latest.yml` 和 `Purin-windows.exe.blockmap`。
+2. 推送与 `package.json` 一致的 `vX.Y.Z` 标签会触发 **Desktop release**。工作流在 macOS 上挂载两个 DMG，分别验证应用架构和版本，在 Windows 上校验安装包大小、SHA-512 和更新清单。发布页提供三个安装包和更新清单 `latest.yml`。Windows 更新时下载完整的 `Purin-windows.exe`，根据清单校验后安装。
 3. 可在仓库 **Settings → Secrets and variables → Actions** 配置 macOS 签名和公证。`CSC_LINK` 保存 Base64 编码的 Developer ID Application 证书（含私钥的 .p12），`CSC_KEY_PASSWORD` 保存证书密码。`APPLE_ID`、`APPLE_APP_SPECIFIC_PASSWORD` 和 `APPLE_TEAM_ID` 用于公证。缺少凭据时，工作流使用临时签名并在发布说明中注明。Windows Authenticode 签名可用 `WIN_CSC_LINK` 和 `WIN_CSC_KEY_PASSWORD` 配置。
 
 通过 **Actions → Desktop release → Run workflow** 可以单独验证打包，并在该次运行的 Artifacts 下取得安装包。[GitHub Actions 手动运行说明](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)

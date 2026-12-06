@@ -23,8 +23,6 @@ async function verifyWindows(output) {
   for await (const chunk of createReadStream(target)) hash.update(chunk)
   assert.equal(hash.digest('base64'), file.sha512, file.url)
   assert.equal(manifest.sha512, file.sha512, 'latest.yml sha512')
-  const blockmap = await stat(target + '.blockmap')
-  assert.ok(blockmap.isFile() && blockmap.size > 0, file.url + '.blockmap')
   for (const directory of ['win-unpacked/resources', 'win-arm64-unpacked/resources']) {
     const feed = await load(directory + '/app-update.yml')
     assert.equal(feed.provider, 'github')

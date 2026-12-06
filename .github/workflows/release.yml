@@ -104,7 +104,6 @@ jobs:
           compression-level: 0
           path: |
             release/Purin-windows.exe
-            release/Purin-windows.exe.blockmap
             release/latest.yml
       - uses: actions/upload-artifact@v7
         if: runner.os == 'macOS'
@@ -137,7 +136,7 @@ jobs:
             secrets.APPLE_ID != '' && secrets.APPLE_APP_SPECIFIC_PASSWORD != '' && secrets.APPLE_TEAM_ID != '' }}
         run: |
           set -euo pipefail
-          files=(Purin-windows.exe Purin-macOS-x86_64.dmg Purin-macOS-arm64.dmg latest.yml Purin-windows.exe.blockmap)
+          files=(Purin-windows.exe Purin-macOS-x86_64.dmg Purin-macOS-arm64.dmg latest.yml)
           for file in "${files[@]}"; do test -s "assets/$file"; done
           url="$GITHUB_SERVER_URL/$GH_REPO/releases/download/$TAG"
           cat > release-notes.md <<EOF
