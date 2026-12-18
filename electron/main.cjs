@@ -117,8 +117,8 @@ function presentNotifications(items, profile) {
     if (agent.profile === profile && !win.isDestroyed())
       win.webContents.send('agent:notice', {...alert, open})
   }
-  if (win.isFocused() || !Notification.isSupported()) send(false)
-  else {
+  send(false)
+  if (Notification.isSupported()) {
     try {
       const notice = new Notification({ title, body: detail.slice(0, 200), icon: appIcon })
       notice.on('click', () => {
@@ -127,9 +127,8 @@ function presentNotifications(items, profile) {
         else desktopPet.restore()
         send(true)
       })
-      notice.on('failed', () => send(false))
       notice.show()
-    } catch { send(false) }
+    } catch { /* The card is still available in chat. */ }
   }
   return true
 }
@@ -234,6 +233,8 @@ function start() {
     testConnector: 'testConnector',
     deleteConnector: 'deleteConnector',
     notificationPage: 'notificationPage',
+    forYou: 'forYou',
+    notificationAction: 'notificationAction',
     readNotification: 'readNotification',
     answerQuestion: 'answerQuestion',
     dismissQuestion: 'dismissQuestion',

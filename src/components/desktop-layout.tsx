@@ -1,40 +1,9 @@
 import { t } from '@/lib/i18n'
-import { useEffect, useState, type ReactNode } from 'react'
-import { ChevronLeft, Settings2 } from 'lucide-react'
+import { type ReactNode } from 'react'
+import { Archive, ArrowLeft, ChevronLeft, Heart, Settings2 } from 'lucide-react'
 import { DialogContent, DialogTrigger } from './ui/dialog'
 
-export type Page = 'chat' | 'schedule'
-
-function CalendarLeaf() {
-  const [day, setDay] = useState(() => new Date().getDate())
-  useEffect(() => {
-    let timer: number
-    function update() {
-      const now = new Date()
-      setDay(now.getDate())
-      window.clearTimeout(timer)
-      const tomorrow = new Date(
-        now.getFullYear(),
-        now.getMonth(),
-        now.getDate() + 1,
-      )
-      timer = window.setTimeout(update, tomorrow.getTime() - now.getTime())
-    }
-    update()
-    window.addEventListener('focus', update)
-    document.addEventListener('visibilitychange', update)
-    return () => {
-      window.clearTimeout(timer)
-      window.removeEventListener('focus', update)
-      document.removeEventListener('visibilitychange', update)
-    }
-  }, [])
-  return (
-    <span className="calendar-leaf" aria-hidden="true">
-      {day}
-    </span>
-  )
-}
+export type Page = 'chat' | 'for-you' | 'archive'
 
 export function DesktopLayout({
   children,
@@ -50,10 +19,11 @@ export function DesktopLayout({
   settings: ReactNode
 }) {
   const chat = page === 'chat'
+  const archived = page === 'archive'
   const label = chat
     ? unread
-      ? t('打开日程，有未读通知')
-      : t('打开日程')
+      ? t('打开为你，有未读资料')
+      : t('打开为你')
     : t('返回对话')
   return (
     <div className="app-shell" data-page={page}>
@@ -64,28 +34,47 @@ export function DesktopLayout({
           className="page-switch"
           aria-label={label}
           title={label}
-          onClick={() => onNavigate(chat ? 'schedule' : 'chat')}
+          onClick={() => onNavigate(chat ? 'for-you' : 'chat')}
         >
           {chat ? (
-            <CalendarLeaf />
+            <Heart size={20} aria-hidden="true" />
           ) : (
             <ChevronLeft size={20} aria-hidden="true" />
           )}
-          {chat ? t('日程') : t('对话')}
+          {chat ? t('为你') : t('对话')}
           {chat && unread && (
-            <span className="calendar-unread" aria-hidden="true" />
+            <span className="support-unread" aria-hidden="true" />
           )}
         </button>
-        <DialogTrigger asChild>
+        {chat ? (
+          <DialogTrigger asChild>
+            <button
+              type="button"
+              className="page-settings"
+              aria-label={t('设置')}
+              title={t('设置')}
+            >
+              <Settings2 size={18} aria-hidden="true" />
+            </button>
+          </DialogTrigger>
+        ) : (
           <button
             type="button"
-            className="page-settings"
-            aria-label={t('设置')}
-            title={t('设置')}
+            className="page-archive"
+            aria-label={archived ? t('返回') : t('归档')}
+            title={archived ? undefined : t('归档')}
+            onClick={() => onNavigate(archived ? 'for-you' : 'archive')}
           >
-            <Settings2 size={18} aria-hidden="true" />
+            {archived ? (
+              <>
+                <ArrowLeft size={18} aria-hidden="true" />
+                {t('返回')}
+              </>
+            ) : (
+              <Archive size={18} aria-hidden="true" />
+            )}
           </button>
-        </DialogTrigger>
+        )}
       </nav>
       {children}
       <DialogContent

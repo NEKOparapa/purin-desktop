@@ -39,6 +39,8 @@ contextBridge.exposeInMainWorld('purin', {
   saveConnectorCredentials: (payload) => ipcRenderer.invoke('agent:saveConnectorCredentials', payload),
   testConnector: (id) => ipcRenderer.invoke('agent:testConnector', id),
   deleteConnector: (id) => ipcRenderer.invoke('agent:deleteConnector', id),
+  forYou: options => ipcRenderer.invoke('agent:forYou', options),
+  notificationAction: options => ipcRenderer.invoke('agent:notificationAction', options),
   notificationPage: (cursor) => ipcRenderer.invoke('agent:notificationPage', cursor),
   readNotification: (id) => ipcRenderer.invoke('agent:readNotification', id),
   answerQuestion: (payload) => ipcRenderer.invoke('agent:answerQuestion', payload),

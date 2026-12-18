@@ -1,5 +1,5 @@
 import { translateKnown, dateFormatter, t, useLanguage } from '@/lib/i18n'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
 import {
   ArrowDown,
   ArrowUp,
@@ -8,14 +8,15 @@ import {
   Paperclip,
   Mic,
   Sun,
-  X,
 } from 'lucide-react'
 import { Dialog } from '@/components/ui/dialog'
 import { DesktopLayout, type Page } from '@/components/desktop-layout'
 import { Mascot } from '@/components/mascot'
 import { useTypingActivity } from '@/lib/use-typing-activity'
 import { AgentSettings } from '@/components/agent-settings'
-import { ScheduleCalendar } from '@/components/schedule-calendar'
+import { ForYou } from '@/components/for-you'
+import { NoticeCard } from '@/components/notice-card'
+import { conversationRows, useNoticeFeed } from '@/lib/use-notice-feed'
 import type { NoticeAlert } from '@/lib/desktop'
 import { QuestionCards } from '@/components/question-cards'
 import { VoiceInput } from '@/components/voice-input'
@@ -106,7 +107,11 @@ function Chat({
   agent,
   settings,
   visible,
+  alert,
+  ref,
 }: {
+  alert: NoticeAlert | null
+  ref: React.Ref<(text: string) => void>
   agent: AgentState
   settings: () => void
   visible: boolean
@@ -128,8 +133,14 @@ function Chat({
   const [wraps, setWraps] = useState(false)
   const hasLineBreak = draft.includes('\n')
   const expanded = hasLineBreak || wraps
+  const feed = useNoticeFeed(agent.configured, alert)
+  const rows = conversationRows(agent.messages, feed.items)
+  const hasMessages = rows.length > 0 || agent.hasEarlier
   const lastMessageId = agent.messages.at(-1)?.id
-  const hasMessages = agent.messages.length > 0 || agent.hasEarlier
+  useImperativeHandle(ref, () => (text: string) => {
+    setDraft(old => old ? old + '\n\n' + text : text)
+    requestAnimationFrame(() => input.current?.focus())
+  }, [])
   const olderAnchor = useRef<{ height: number; position: number } | null>(null)
 
   useLayoutEffect(() => {
@@ -154,7 +165,8 @@ function Chat({
     setLoadingEarlier(true)
     setIssue('')
     try {
-      await window.purin.loadEarlier()
+      if (agent.hasEarlier) await window.purin.loadEarlier()
+      if (feed.cursor) await feed.load(feed.cursor)
     } catch {
       setIssue(t('无法读取更早消息，请重试。'))
     } finally {
@@ -169,7 +181,13 @@ function Chat({
       olderAnchor.current = null
     } else if (visible && follow.current && log.current)
       log.current.scrollTop = log.current.scrollHeight
-  }, [agent.messages.length, lastMessageId, agent.awaitingReply, visible, loadingEarlier, draft, expanded])
+  }, [rows.length, lastMessageId, agent.awaitingReply, visible, loadingEarlier, draft, expanded])
+  useLayoutEffect(() => {
+    if (!feed.target) return
+    const card = document.getElementById('card-' + feed.target.id)
+    card?.scrollIntoView({ block: 'center' })
+    card?.focus({ preventScroll: true })
+  }, [feed.target])
   function fillPrompt(text: string) {
     setDraft(text)
     activity.noteInput()
@@ -268,7 +286,7 @@ function Chat({
           }}
         >
           <div className="thread">
-            {agent.hasEarlier && (
+            {(agent.hasEarlier || feed.cursor) && (
               <button
                 className="earlier-messages"
                 disabled={loadingEarlier}
@@ -277,9 +295,9 @@ function Chat({
                 {loadingEarlier ? t('正在读取…') : t('加载更早消息')}
               </button>
             )}
-            {agent.messages.map((message, i) => {
-              const at = Date.parse(message.at ?? '')
-              const previous = Date.parse(agent.messages[i - 1]?.at ?? '')
+            {rows.map((row, i) => {
+              const at = Date.parse(row.at ?? '')
+              const previous = Date.parse(rows[i - 1]?.at ?? '')
               const showTime =
                 Number.isFinite(at) &&
                 (!Number.isFinite(previous) ||
@@ -287,18 +305,22 @@ function Chat({
                   new Date(at).toDateString() !==
                     new Date(previous).toDateString())
               return (
-                <div key={message.id}>
+                <div key={'notice' in row ? 'card-'+row.notice.id : row.message.id}>
                   {showTime && (
                     <time
                       className="chat-timestamp"
-                      dateTime={message.at ?? undefined}
+                      dateTime={row.at ?? undefined}
                     >
                       {timestamp().format(at)}
                     </time>
                   )}
-                  <HistoryConnection.Provider value={agent.connectionRevision}>
-                    <Message message={message} at={at} retry={retry} />
-                  </HistoryConnection.Provider>
+                  {'notice' in row ? (
+                    <NoticeCard item={row.notice} revision={agent.connectionRevision} update={feed.update} />
+                  ) : (
+                    <HistoryConnection.Provider value={agent.connectionRevision}>
+                      <Message message={row.message} at={at} retry={retry} />
+                    </HistoryConnection.Provider>
+                  )}
                 </div>
               )
             })}
@@ -500,40 +522,25 @@ export default function App() {
   }), [])
   const [connectionVersion, setConnectionVersion] = useState(0)
   const agent = useAgent()
-  const [lastAlert,setNotice]=useState<(NoticeAlert & {version:number})|null>(null)
-  const notice=lastAlert?.url===agent.url && lastAlert.deviceId===agent.deviceId && lastAlert.version===connectionVersion ? lastAlert : null
-  const [focusNotice, setFocusNotice] = useState<NoticeAlert | null>(null)
-  function openNotice(alert: NoticeAlert) {
-    setFocusNotice(alert)
-    setPage('schedule')
-    setPanelOpen(false)
-    setNotice(null)
-  }
-  useEffect(()=>{
-    let timer:ReturnType<typeof setTimeout>|undefined
-    const stop=window.purin?.onNotice?.(alert=>{
-      if (alert.url!==agent.url || alert.deviceId!==agent.deviceId) return
-      clearTimeout(timer)
-      if (alert.open) openNotice(alert)
-      else {
-        setNotice({...alert,version:connectionVersion})
-        timer=setTimeout(()=>setNotice(null),10000)
-      }
-    })
-    return ()=>{clearTimeout(timer);stop?.()}
-  },[agent.url,agent.deviceId,connectionVersion])
+  const profile = JSON.stringify([agent.url, agent.deviceId, agent.connectionRevision])
+  const [alert, setAlert] = useState<(NoticeAlert & { profile: string }) | null>(null)
+  const [unread, setUnread] = useState(false)
+  const bring = useRef<(text: string) => void>(null)
+  useEffect(() => window.purin?.onNotice?.(notice => {
+    if (notice.url !== agent.url || notice.deviceId !== agent.deviceId) return
+    if (notice.open) {
+      setPage('chat')
+      setPanelOpen(false)
+    }
+    setAlert({ ...notice, profile })
+  }), [agent.url, agent.deviceId, profile])
   const showSettings = () => setPanelOpen(true)
   return (
     <Dialog open={panelOpen} onOpenChange={setPanelOpen}>
       <DesktopLayout
         page={page}
-        unread={agent.hasUnreadNotifications}
-        onNavigate={(next) => {
-          if (page !== next) {
-            setFocusNotice(null)
-            setPage(next)
-          }
-        }}
+        unread={unread}
+        onNavigate={setPage}
         settings={
           <AgentSettings
             state={agent}
@@ -544,56 +551,28 @@ export default function App() {
         <main className="workspace">
           <div className="chat-host" hidden={page !== 'chat'}>
             <Chat
-              key={JSON.stringify([
-                agent.url,
-                agent.deviceId,
-                agent.connectionRevision,
-              ])}
+              key={profile}
+              ref={bring}
+              alert={alert?.profile === profile ? alert : null}
               agent={agent}
               settings={showSettings}
               visible={page === 'chat'}
             />
           </div>
-          {page === 'schedule' && (
-            <section
-              aria-labelledby="schedule-heading"
-              className="schedule-page"
-              key={JSON.stringify([
-                agent.url,
-                agent.deviceId,
-                connectionVersion,
-                agent.configured,
-              ])}
-            >
-              <div className="schedule-inner">
-                <header className="sr-only">
-                  <h1 id="schedule-heading">{t('日程')}</h1>
-                </header>
-                <ScheduleCalendar
-                  connected={agent.configured}
-                  settings={showSettings}
-                  focusNotice={
-                    focusNotice?.url === agent.url &&
-                    focusNotice.deviceId === agent.deviceId
-                      ? focusNotice
-                      : null
-                  }
-                />
-              </div>
-            </section>
-          )}
+          <ForYou
+            key={'support-' + profile + '-' + connectionVersion}
+            visible={page !== 'chat'}
+            archived={page === 'archive'}
+            revision={agent.connectionRevision}
+            connected={agent.configured}
+            onUnread={setUnread}
+            settings={showSettings}
+            bring={text => {
+              setPage('chat')
+              bring.current?.(text)
+            }}
+          />
         </main>
-        {notice && (
-          <aside className="notice-banner" aria-label={t('新通知')} role="status">
-            <button onClick={() => openNotice(notice)}>
-              <strong>{notice.title}</strong>
-              <span>{notice.body}</span>
-            </button>
-            <button aria-label={t('关闭提醒')} onClick={() => setNotice(null)}>
-              <X size={15} />
-            </button>
-          </aside>
-        )}
       </DesktopLayout>
     </Dialog>
   )

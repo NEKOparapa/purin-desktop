@@ -327,7 +327,6 @@ class DesktopAgent {
       language: this.language,
       closeAction: this.closeAction,
       configured: !!p.token,
-      hasUnreadNotifications: !!p.hasUnreadNotifications,
       remoteCommandsEnabled: !!p.remote?.enabled,
       remoteTools: p.remote?.tools || [],
       remoteIssue: p.remote?.issue || '',
@@ -504,6 +503,41 @@ class DesktopAgent {
     this.capture()
   }
 
+  async forYou({ connectionRevision, id, action, version }) {
+    const p = this.profile
+    if (!p.token || connectionRevision !== p.revision) throw new Error('连接已更改')
+    let path = '/v1/for-you'
+    if (action) {
+      if (typeof id !== 'string' || !/^[a-zA-Z0-9_-]{1,128}$/.test(id))
+        throw new Error('无效的支援编号')
+      if (['read', 'archive', 'restore'].includes(action))
+        path += '/materials/' + id + '/' + action
+      else if (['pause', 'resume'].includes(action) && Number.isSafeInteger(version) && version >= 0)
+        path += '/focuses/' + id + '/' + version + '/' + action
+      else throw new Error('无效的支援操作')
+    }
+    const result = await request(p, path, action ? {} : undefined, p.controller.signal)
+    if (p !== this.profile) throw new Error('连接已更改')
+    if (!action && (!Array.isArray(result?.materials) || !Array.isArray(result?.focuses)
+      || !result.materials.every(m => typeof m?.id === 'string' && typeof m.name === 'string'
+        && typeof m.summary === 'string' && Number.isFinite(Date.parse(m.created_at)))
+      || !result.focuses.every(f => typeof f?.id === 'string' && typeof f.goal === 'string'
+        && typeof f.next_step === 'string' && Number.isSafeInteger(f.version))))
+      throw new Error('支援内容格式无效')
+    if (action === 'read' && typeof result?.content !== 'string') throw new Error('资料格式无效')
+    return result
+  }
+
+  async notificationAction({ connectionRevision, id, action }) {
+    const p = this.profile
+    if (!p.token || connectionRevision !== p.revision) throw new Error('连接已更改')
+    if (!['confirm', 'snooze10', 'snooze30', 'undo'].includes(action))
+      throw new Error('无效的通知操作')
+    const item = await request(p, notificationPath(id) + '/' + action, {}, p.controller.signal)
+    if (p !== this.profile) throw new Error('连接已更改')
+    return validatePage({ items: [item], next_cursor: null }).items[0]
+  }
+
   async notificationPage(cursor) {
     const p = this.profile
     if (!p.token) throw new Error('请先连接设备')
@@ -516,24 +550,8 @@ class DesktopAgent {
     const p = this.profile
     if (!p.token) throw new Error('请先连接设备')
     const result = await request(p, notificationPath(id) + '/read', {}, p.controller.signal)
-    if (p === this.profile) void this.refreshUnreadNotifications(p)
-    return result
-  }
-
-  async refreshUnreadNotifications(p) {
-    const revision = p.unreadRevision = (p.unreadRevision ?? 0) + 1
-    p.nextUnreadCheck = Date.now() + 30_000
-    try {
-      const page = validatePage(await request(p, '/v1/notifications?unread=1&limit=1', undefined, p.controller.signal))
-      if (p !== this.profile || revision !== p.unreadRevision) return
-      const unread = page.items.length > 0
-      if (unread !== !!p.hasUnreadNotifications) {
-        p.hasUnreadNotifications = unread
-        this.publish()
-      }
-    } catch {
-      // Keep the last confirmed state until the next inbox check.
-    }
+    if (p !== this.profile) throw new Error('连接已更改')
+    return validatePage({ items: [result], next_cursor: null }).items[0]
   }
 
   downloadNotificationFile({notificationId, file}, choosePath) {
@@ -553,20 +571,12 @@ class DesktopAgent {
     if (!p.token || !this.presentNotifications || p.pollingNotifications ||
         Date.now() < (p.nextNotificationsPoll ?? 0) || p.controller.signal.aborted) return
     p.pollingNotifications = true
-    if (Date.now() >= (p.nextUnreadCheck ?? 0)) void this.refreshUnreadNotifications(p)
     try {
       await deliverPending({
         request: (route, body) => request(p, route, body, p.controller.signal),
         inFlight: p.history.notificationReceipts ??= [],
         save: () => this.persist(p),
-        present: items => {
-          p.unreadRevision = (p.unreadRevision ?? 0) + 1
-          if (!p.hasUnreadNotifications) {
-            p.hasUnreadNotifications = true
-            this.publish()
-          }
-          return this.presentNotifications(items, p)
-        },
+        present: items => this.presentNotifications(items, p),
         active: () => p === this.profile && !p.controller.signal.aborted,
       })
     } catch {

@@ -50,28 +50,11 @@
   font-size: 13px;
 }
 .page-actions .page-settings { width: 40px; }
-.calendar-leaf {
-  display: grid;
-  place-content: center;
-  width: 24px;
-  height: 25px;
-  border: 1px solid var(--control-line);
-  border-top: 4px solid var(--primary);
-  border-radius: 4px 4px 6px 6px;
-  background: var(--surface);
-  box-shadow: 1px 2px 0 var(--line);
-  color: var(--ink);
-  font: 500 15px/1 Georgia, serif;
-  transform: rotate(-4deg);
-}
-.calendar-unread {
+.page-actions .page-archive { min-width: 40px; }
+.support-unread {
   width: 6px; height: 6px;
   border-radius: 50%;
   background: var(--primary);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .calendar-leaf { transition: transform 150ms ease; }
-  .page-switch:hover .calendar-leaf { transform: translateY(-1px); }
 }
 .assistant-avatar {
   flex: none;
@@ -165,7 +148,7 @@
 @media (max-height: 520px) {
   .chat { --avatar-inset: 6px; --avatar-size: 32px; }
 }
-.chat::before, .workspace:has(.schedule-page)::before {
+.chat::before, .workspace:has(.for-you)::before {
   content: '';
   position: absolute;
   inset: 0 0 auto;

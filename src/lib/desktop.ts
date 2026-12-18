@@ -37,7 +37,29 @@ export function setBrowserCloseAction(action: CloseAction) {
 }
 
 export interface DeviceFile { id: string; name: string; size_bytes: number; content_type: string }
+export type NoticeAction = 'confirm' | 'snooze10' | 'snooze30' | 'undo'
+export interface Material {
+  id: string
+  name: string
+  summary: string
+  created_at: string
+  expires_at: string
+  read: boolean
+  archived: boolean
+}
+export interface Focus {
+  id: string
+  goal: string
+  next_step: string
+  status: 'active' | 'paused'
+  version: number
+}
+export interface ForYouData { materials: Material[]; focuses: Focus[]; enabled: boolean }
+type SupportRequest = { connectionRevision?: number }
 export interface DeviceNotice {
+  confirmed: boolean
+  reminded: boolean
+  snoozed_until: string | null
   id: string; title: string; body: string; created_at: string | null; expires_at: string | null;
   notify_at: string; targets: string[]; target_names: string[]; in_inbox: boolean;
   status: 'scheduled' | 'sent' | 'partial' | 'failed';
@@ -110,7 +132,6 @@ export interface ChatMessage {
   error?: string
 }
 export interface AgentState {
-  hasUnreadNotifications: boolean
   deviceName: string
   devicePlatform: 'windows' | 'macos' | null
   language: Language
@@ -330,7 +351,11 @@ declare global {
       deleteConnector(id: string): Promise<{ deleted: boolean; id: string }>
       schedule(range: ScheduleRange): Promise<ResultsPage<ScheduleEntry>>
       notificationPage(cursor?: string): Promise<ResultsPage<DeviceNotice>>
-      readNotification(id: string): Promise<unknown>
+      readNotification(id: string): Promise<DeviceNotice>
+      notificationAction(options: {id: string; action: NoticeAction; connectionRevision?: number}): Promise<DeviceNotice>
+      forYou(options: SupportRequest & {id: string; action: 'read'}): Promise<{content: string}>
+      forYou(options: SupportRequest & {id: string; action: 'archive' | 'restore' | 'pause' | 'resume'; version?: number}): Promise<unknown>
+      forYou(options: SupportRequest): Promise<ForYouData>
       answerQuestion(payload: {
         id: string
         selectedOptions: string[]
@@ -362,7 +387,6 @@ declare global {
   }
 }
 const initial: AgentState = {
-  hasUnreadNotifications: false,
   deviceName: '',
   devicePlatform: null,
   language: 'zh-CN',
