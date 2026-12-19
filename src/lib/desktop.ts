@@ -43,7 +43,8 @@ export interface Material {
   name: string
   summary: string
   created_at: string
-  expires_at: string
+  expires_at: string | null
+  version?: number
   read: boolean
   archived: boolean
 }
@@ -52,6 +53,7 @@ export interface Focus {
   goal: string
   next_step: string
   status: 'active' | 'paused'
+  standalone?: boolean
   version: number
 }
 export interface ForYouData { materials: Material[]; focuses: Focus[]; enabled: boolean }

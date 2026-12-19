@@ -224,7 +224,7 @@ export function ForYou({
         connectionRevision: revision,
         action,
         id: current.id,
-        version: 'version' in current ? current.version : undefined,
+        version: 'name' in current ? undefined : current.version,
       })
       if ('name' in current) setSelected(undefined)
       await refresh()
@@ -377,7 +377,8 @@ export function ForYou({
                       <span className="support-copy">
                         <b>{item.goal}</b>
                         <span>
-                          {item.status === 'paused' || !data.enabled
+                          {item.status === 'paused' ||
+                          (!item.standalone && !data.enabled)
                             ? t('已暂停')
                             : item.next_step}
                         </span>
@@ -407,6 +408,7 @@ export function ForYou({
           )}
           {'name' in current ? (
             <Reader
+              key={current.version}
               item={current}
               revision={revision}
               markRead={markRead}
@@ -418,7 +420,8 @@ export function ForYou({
             <>
               <article>
                 <small>
-                  {current.status === 'paused' || !data?.enabled
+                  {current.status === 'paused' ||
+                  (!current.standalone && !data?.enabled)
                     ? t('已暂停')
                     : t('正在跟进')}
                 </small>
@@ -435,7 +438,7 @@ export function ForYou({
                   {t('带到对话')}
                 </button>
                 <button
-                  disabled={busy || !data?.enabled}
+                  disabled={busy || (!current.standalone && !data?.enabled)}
                   onClick={() =>
                     change(current.status === 'paused' ? 'resume' : 'pause')
                   }
