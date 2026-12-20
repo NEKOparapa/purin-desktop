@@ -57,6 +57,17 @@ test('a response from the previous connection cannot enter the new conversation'
   await assert.rejects(agent.forYou({ connectionRevision: 4, id: 'a', action: 'read' }), /连接已更改/)
 })
 
+test('a card already confirmed on another device never displays a banner', async () => {
+  await deliverPending({
+    inFlight: [], save() {}, active: () => true,
+    present: () => assert.fail('confirmed card must stay silent'),
+    request: async path => {
+      if (path.includes('?')) return { items: [{ ...notice, confirmed: true }], next_cursor: null }
+      assert.equal(path, '/v1/notifications/ntf_1/received')
+    },
+  })
+})
+
 test('retrying a receipt after a disconnect does not repeat a system notification', async () => {
   const inFlight = []
   let fail = true

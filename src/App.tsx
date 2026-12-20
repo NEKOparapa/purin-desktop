@@ -15,6 +15,7 @@ import { Mascot } from '@/components/mascot'
 import { useTypingActivity } from '@/lib/use-typing-activity'
 import { AgentSettings } from '@/components/agent-settings'
 import { ForYou } from '@/components/for-you'
+import { MarkdownBody } from '@/components/markdown-body'
 import { NoticeCard } from '@/components/notice-card'
 import { conversationRows, useNoticeFeed } from '@/lib/use-notice-feed'
 import type { NoticeAlert } from '@/lib/desktop'
@@ -85,7 +86,7 @@ function Message({
             alt={t('聊天图片 {0}', index + 1)}
           />
         ))}
-        <p>{message.text}</p>
+        {message.text && <MarkdownBody text={message.text} />}
       </div>
       {message.status && statuses[message.status] && (
         <footer>

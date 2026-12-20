@@ -77,11 +77,10 @@
   border-shape: var(--bubble-outline);
   box-shadow: 0 4px 14px var(--popover-shadow);
 }
-.pet-bubble p {
+.pet-bubble > [role='status'] {
   min-height: 0;
   max-height: clamp(32px, calc(var(--work-height, 640px) - 252px), 160px);
   overflow-y: auto;
-  white-space: pre-wrap;
   overflow-wrap: anywhere;
   font-size: 14px;
   line-height: 1.6;

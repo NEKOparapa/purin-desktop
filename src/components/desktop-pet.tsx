@@ -2,6 +2,7 @@ import { translateKnown, applyLanguage, t } from '@/lib/i18n'
 import { type DragEvent, type Ref, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowUp, X } from 'lucide-react'
 import { Mascot } from '@/components/mascot'
+import { MarkdownBody } from './markdown-body'
 import { VoiceInput } from '@/components/voice-input'
 import { DraftAttachments } from '@/components/draft-attachments'
 import { knownChatFileType } from '@/lib/chat-media'
@@ -50,7 +51,7 @@ function PetBubble({ ref, message, thinking, delay, dismiss }: {
         if (!event.currentTarget.contains(event.relatedTarget)) setKeyboardReading(false)
       }}
     >
-      <p role="status" tabIndex={0} aria-label={thinking ? message : undefined}>
+      <div role="status" tabIndex={0} aria-label={thinking ? message : undefined}>
         {thinking ? (
           <span className="thinking-dots" aria-hidden="true">
             <span />
@@ -58,9 +59,9 @@ function PetBubble({ ref, message, thinking, delay, dismiss }: {
             <span />
           </span>
         ) : (
-          message
+          <MarkdownBody text={message} />
         )}
-      </p>
+      </div>
       <button aria-label={t('收起气泡')} title={t('收起气泡')} onClick={dismiss}>
         <X size={14} />
       </button>

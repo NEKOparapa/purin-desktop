@@ -1,6 +1,7 @@
 const { BrowserWindow, ipcMain, screen } = require('electron')
 const path = require('node:path')
 const { save } = require('./json-file.cjs')
+const { handleWebLinks } = require('./web-links.cjs')
 const { readPosition, petAnchor, positionAt } = require('./pet-position.cjs')
 
 function sameRect(a, b) {
@@ -168,8 +169,7 @@ function createDesktopPet(agent, getChatWindow, loadRenderer) {
           },
         })
         pet.setMenu(null)
-        pet.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
-        pet.webContents.on('will-navigate', event => event.preventDefault())
+        handleWebLinks(pet.webContents)
         pet.webContents.on('render-process-gone', () => pet?.destroy())
         pet.on('closed', () => {
           pet = undefined

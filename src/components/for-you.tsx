@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import type { ForYouData, Material } from '@/lib/desktop'
 import { dateFormatter, t } from '@/lib/i18n'
+import { MarkdownBody } from './markdown-body'
 import './for-you.css'
 
 const stamp = dateFormatter({
@@ -43,6 +44,7 @@ function Reader({
   busy: boolean
 }) {
   const [content, setContent] = useState<string>()
+  const markdown = /\.(md|markdown)$/i.test(item.name)
   const [failed, setFailed] = useState(false)
   const [retry, setRetry] = useState(0)
   useEffect(() => {
@@ -67,7 +69,7 @@ function Reader({
         <small>
           {item.name} · {stamp().format(Date.parse(item.created_at))}
         </small>
-        <h2>{title(item)}</h2>
+        {(!markdown || !/^\s*#\s+\S/.test(content ?? '')) && <h2>{title(item)}</h2>}
         {failed ? (
           <button
             onClick={() => {
@@ -77,6 +79,8 @@ function Reader({
           >
             {t('读取失败，点击重试')}
           </button>
+        ) : markdown && content !== undefined ? (
+          <MarkdownBody text={content} />
         ) : (
           <div className="support-body">{content ?? t('正在读取…')}</div>
         )}
@@ -427,7 +431,7 @@ export function ForYou({
                 </small>
                 <h2>{current.goal}</h2>
                 <h3>{t('下一步')}</h3>
-                <div className="support-body">{current.next_step}</div>
+                <MarkdownBody text={current.next_step} />
               </article>
               <footer>
                 <button

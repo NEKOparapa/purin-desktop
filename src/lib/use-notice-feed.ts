@@ -77,11 +77,17 @@ export function useNoticeFeed(connected: boolean, alert: NoticeAlert | null) {
       }
       await load()
     }
+    let refreshing = false
     const refreshLatest = () => {
-      void load().catch(() => {})
+      if (refreshing) return
+      refreshing = true
+      void load().catch(() => {}).finally(() => { refreshing = false })
     }
     void refresh().catch(refreshLatest)
-    const retry = window.setInterval(refreshLatest, 60000)
+    // The other device may have confirmed or undone a card without a new alert.
+    const retry = window.setInterval(() => {
+      if (!document.hidden) refreshLatest()
+    }, 4000)
     window.addEventListener('focus', refreshLatest)
     return () => {
       current = false

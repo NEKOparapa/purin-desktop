@@ -83,7 +83,7 @@ async function deliverPending({ request, inFlight, save, present, active }) {
     }
   }
   const fresh = items.filter(
-    (n) => !inFlight.includes(n.id) && !n.read_at && !expired(n),
+    (n) => !inFlight.includes(n.id) && !n.read_at && !n.confirmed && !expired(n),
   )
   if (fresh.length) {
     inFlight.push(...fresh.map((n) => n.id))

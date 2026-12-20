@@ -267,7 +267,6 @@
     close
   );
 }
-.message-bubble p { white-space: pre-wrap; }
 .message.user { align-items: flex-end; }
 .message.user .message-bubble {
   --bubble-fill: var(--user-bubble);

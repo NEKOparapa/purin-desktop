@@ -16,6 +16,7 @@ const {
 const path = require('node:path')
 const { pathToFileURL } = require('node:url')
 const { DesktopAgent } = require('./agent.cjs')
+const { handleWebLinks } = require('./web-links.cjs')
 const { sampleActivity } = require('./activity.cjs')
 const {
   captureForegroundWindow,
@@ -73,8 +74,7 @@ function createWindow() {
     },
   })
   appWindow = win
-  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
-  win.webContents.on('will-navigate', (event) => event.preventDefault())
+  handleWebLinks(win.webContents)
   win.on('close', (event) => lifecycle?.handleWindowClose(event, win))
   win.on('closed', () => {
     desktopPet?.destroy()
