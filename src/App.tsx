@@ -91,7 +91,7 @@ function Message({
       {message.status && statuses[message.status] && (
         <footer>
           {translateKnown(statuses[message.status])} {message.error && translateKnown(message.error)}
-          {['unsent', 'failed', 'interrupted', 'missing'].includes(
+          {!message.answerTo && ['unsent', 'failed', 'interrupted', 'missing'].includes(
             message.status,
           ) && (
             <button onClick={() => retry(message.id)}>
@@ -317,6 +317,8 @@ function Chat({
                   )}
                   {'notice' in row ? (
                     <NoticeCard item={row.notice} revision={agent.connectionRevision} update={feed.update} />
+                  ) : row.message.question ? (
+                    <QuestionCards questions={[row.message.question]} />
                   ) : (
                     <HistoryConnection.Provider value={agent.connectionRevision}>
                       <Message message={row.message} at={at} retry={retry} />

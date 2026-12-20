@@ -22,6 +22,8 @@ function QuestionCard({
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
 
+  const resolved = item.status !== 'pending'
+  const label = item.status === 'answered' ? t('已回答') : item.status === 'dismissed' ? t('已忽略') : t('待回答提问')
   const showCustomInput = item.allow_custom || item.options.length === 0
   const canSubmit = !submitting && (selected.length > 0 || customText.trim().length > 0)
 
@@ -67,11 +69,11 @@ function QuestionCard({
   }
 
   return (
-    <article className="question-card" aria-label={t('待回答提问：{0}', item.title)}>
+    <article className="question-card" aria-label={label + ' · ' + item.title}>
       <header className="question-card-header">
         <div className="question-card-badge">
           <HelpCircle size={15} aria-hidden="true" />
-          <span>{t('待回答提问')}</span>
+          <span>{label}</span>
           {item.multi_select && <span className="question-card-mode">{t('多选')}</span>}
         </div>
         <div className="question-card-controls">
@@ -98,7 +100,7 @@ function QuestionCard({
               </button>
             </div>
           )}
-          <button
+          {!resolved && <button
             type="button"
             className="question-icon-btn"
             aria-label={t('忽略此提问')}
@@ -107,7 +109,7 @@ function QuestionCard({
             onClick={() => void dismiss()}
           >
             <X size={15} />
-          </button>
+          </button>}
         </div>
       </header>
 
@@ -123,7 +125,7 @@ function QuestionCard({
           aria-label={t('可选回答')}
         >
           {item.options.map((option) => {
-            const active = selected.includes(option)
+            const active = (resolved ? item.selected_options ?? [] : selected).includes(option)
             return (
               <button
                 key={option}
@@ -131,7 +133,7 @@ function QuestionCard({
                 className="question-option"
                 data-selected={active ? 'true' : undefined}
                 aria-pressed={active}
-                disabled={submitting}
+                disabled={resolved || submitting}
                 onClick={() => toggleOption(option)}
               >
                 {active && <Check size={14} aria-hidden="true" />}
@@ -142,7 +144,7 @@ function QuestionCard({
         </div>
       )}
 
-      <div className="question-card-footer">
+      {!resolved && <div className="question-card-footer">
         {showCustomInput ? (
           <input
             type="text"
@@ -173,9 +175,9 @@ function QuestionCard({
           <Send size={14} aria-hidden="true" />
           <span>{submitting ? t('提交中...') : t('提交回答')}</span>
         </button>
-      </div>
+      </div>}
 
-      {error && (
+      {!resolved && error && (
         <p className="question-card-error" role="alert">
           {error}
         </p>
@@ -190,7 +192,7 @@ export function QuestionCards({ questions }: { questions: PendingQuestion[] }) {
   const safeIndex = cursor >= questions.length ? 0 : cursor
   const current = questions[safeIndex]
   return (
-    <section className="question-deck" aria-label={t('待回答提问卡片')}>
+    <section className="question-deck" aria-label={current.title}>
       <QuestionCard
         key={current.id}
         item={current}

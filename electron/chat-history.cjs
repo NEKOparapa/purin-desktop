@@ -3,7 +3,7 @@
 async function readPage(api, previous, more) {
   const query = new URLSearchParams({ view: 'dialogue', limit: '50' })
   if (more) query.set('cursor', previous.next)
-  const { items, next_cursor: next } = await api('/v1/history?' + query)
+  const { items, next_cursor: next, question_revision: revision } = await api('/v1/history?' + query)
   if (
     !Array.isArray(items) ||
     !(next === null || typeof next === 'string') ||
@@ -20,20 +20,26 @@ async function readPage(api, previous, more) {
     const ids = new Set(previous.items.map((item) => item.id))
     return {
       items: [...previous.items, ...items.filter((item) => !ids.has(item.id))],
-      next,
+      next, revision: previous.revision,
     }
   }
   if (next && items.length && previous) {
     const overlap = previous.items.findIndex(
       (item) => item.id === items.at(-1).id,
     )
-    if (overlap >= 0)
-      return {
-        items: [...items, ...previous.items.slice(overlap + 1)],
-        next: previous.next,
+    if (overlap >= 0) {
+      const older = previous.items.slice(overlap + 1)
+      if (revision !== previous.revision && older.some(m => m.question?.status === 'pending')) {
+        // Revalidate only the pages already open when a card outside the head changed.
+        let page = { items, next, revision }
+        while (page.next && page.items.length < items.length + older.length)
+          page = await readPage(api, page, true)
+        return page
       }
+      return { items: [...items, ...older], next: previous.next, revision }
+    }
   }
-  return { items, next }
+  return { items, next, revision }
 }
 
 function chatRow(row) {
@@ -41,6 +47,11 @@ function chatRow(row) {
     id: row.id,
     role: row.role,
     text: row.text,
+    ...(row.question && { question: row.question }),
+    ...(row.answer_to && {
+      answerTo: row.answer_to,
+      status: ['queued', 'running'].includes(row.answer_status) ? 'waiting' : row.answer_status,
+    }),
     ...(row.role === 'user' && Array.isArray(row.files) && row.files.length && { files: row.files }),
     at: row.occurred_at ?? null,
     ...(row.message_id && {

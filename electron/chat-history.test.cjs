@@ -43,6 +43,8 @@ function openChat(t) {
   })
   t.mock.method(globalThis, 'fetch', async (url, options) => {
     switch (new URL(url).pathname) {
+      case '/v1/questions/q1/answer':
+        return server.answer(JSON.parse(options.body))
       case '/v1/messages':
         server.sent = JSON.parse(options.body)
         return Response.json({ event_id: 'evt_first', job_id: 'job_first' })
@@ -138,4 +140,61 @@ test('history can merge a waiting message before its job completes', async t => 
   assert.deepEqual(agent.state().messages.map(row => [row.id, row.status]), [
     [id, undefined], ['evt_other_device', undefined],
   ])
+})
+
+test('answers appear immediately and reconcile with a single shared reply', async t => {
+  const { agent, server } = openChat(t)
+  const item = { id: 'q1', title: '设备', question: '怎么选？', status: 'pending' }
+  const card = { id: 'q1', role: 'assistant', text: item.question, question: item }
+  server.messages = [card]
+  await agent.sync()
+  let accept
+  const response = new Promise(resolve => { accept = resolve })
+  server.answer = body => {
+    assert.deepEqual(body, { selected_options: ['甲', '乙'], answer_text: '继续' })
+    return response
+  }
+  const submitted = agent.answerQuestion({ id: 'q1', selectedOptions: ['甲', '乙'], answerText: ' 继续 ' })
+  assert.equal(agent.state().awaitingReply, true)
+  assert.equal(agent.state().messages.at(-1).text, '甲、乙\n继续')
+  assert.deepEqual(agent.profile.history.outbox, [])
+  const answered = { ...item, status: 'answered', selected_options: ['甲', '乙'] }
+  server.messages = [
+    { id: 'out', role: 'assistant', text: '收到' },
+    { id: 'evt', role: 'user', text: '甲、乙\n继续', device_id: 'desktop', message_id: 'q1:answered',
+      answer_to: 'q1', answer_status: 'completed' },
+    { ...card, question: answered },
+  ]
+  accept(Response.json(answered))
+  await submitted
+  await agent.sync()
+  const state = agent.state()
+  assert.equal(state.messages[0].question.status, 'answered')
+  assert.deepEqual(state.messages.map(m => m.text), ['怎么选？', '甲、乙\n继续', '收到'])
+  assert.equal(state.awaitingReply, false)
+  assert.equal(server.sent, null)
+})
+
+test('a conflicting answer is rolled back and cannot become an ordinary message', async t => {
+  const { agent, server } = openChat(t)
+  await agent.sync()
+  server.answer = () => Response.json({}, { status: 409 })
+  await assert.rejects(agent.answerQuestion({ id: 'q1', answerText: '甲' }), /其他设备/)
+  assert.equal(agent.state().awaitingReply, false)
+  assert.deepEqual(agent.state().messages, [])
+  assert.equal(server.sent, null)
+})
+
+test('resolving a card refreshes it even on an older open page', async () => {
+  const chat = new ChatHistory()
+  let answered = false
+  const api = async route => route.includes('cursor=older')
+    ? { items: [{ id: 'q', role: 'assistant', text: 'Q', question: { status: answered ? 'answered' : 'pending' } }], next_cursor: null }
+    : { items: [{ id: 'new', role: 'user', text: 'A' }], question_revision: Number(answered), next_cursor: 'older' }
+  await chat.read(api)
+  await chat.read(api, true)
+  assert.equal(chat.messages[0].question.status, 'pending')
+  answered = true
+  await chat.read(api)
+  assert.equal(chat.messages[0].question.status, 'answered')
 })

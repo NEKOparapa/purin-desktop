@@ -113,9 +113,12 @@ export interface PendingQuestion {
   multi_select: boolean
   allow_custom: boolean
   status: 'pending' | 'answered' | 'dismissed'
+  selected_options?: string[]
   created_at: string
 }
 export interface ChatMessage {
+  question?: PendingQuestion
+  answerTo?: string
   documents?: ChatFileRef[]
   images?: string[]
   files?: HistoryFile[]

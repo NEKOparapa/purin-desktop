@@ -242,6 +242,7 @@ class DesktopAgent {
       chat: new ChatHistory(),
       questions: [],
       questionsDigest: '[]',
+      answers: new Map(),
     }
     const p = this.profile
     const obsidianInfo = inspectVault(p.obsidianVaultPath || '')
@@ -317,6 +318,7 @@ class DesktopAgent {
     const p = this.profile
     const messages = this.chatMessages(p)
     const last = messages.at(-1)
+    const inline = new Set(messages.filter(m => m.question).map(m => m.question.id))
     return {
       url: p.url,
       deviceId: p.deviceId,
@@ -354,7 +356,7 @@ class DesktopAgent {
       awaitingReply: last?.role === 'user' && ['queued', 'waiting'].includes(last.status),
       replyReceivedAt: p.chat.replyReceivedAt,
       hasEarlier: p.chat.hasEarlier,
-      questions: p.questions || [],
+      questions: (p.questions || []).filter(q => !inline.has(q.id)),
     }
   }
 
@@ -372,12 +374,14 @@ class DesktopAgent {
       ['queued', 'unsent'].includes(m.status) ||
       (m.awaitingHistory ?? ['waiting', 'completed'].includes(m.status))
     ))
-    return messages.concat(localOnly)
+    return messages.concat(localOnly, p.answers ? [...p.answers.values()] : [])
   }
 
   async readChat(p, api, more = false) {
     const changed = await p.chat.read(api, more)
     if (p !== this.profile || p.controller.signal.aborted) return
+    for (const row of p.chat.messages)
+      if (row.answerTo) p.answers.delete(row.answerTo)
     let outboxChanged = false
     const merged = new Set(matchChatOutbox(p).values())
     if (merged.size) {
@@ -1381,37 +1385,65 @@ class DesktopAgent {
     }
   }
 
-  async answerQuestion({ id, selectedOptions, answerText } = {}) {
+  // Poll just the dialogue while an answer is being processed. Never submit an
+  // optimistic answer through the regular message outbox as well.
+  async followAnswer(p, id) {
+    const api = route => request(p, route, undefined, p.controller.signal)
+    const start = Date.now()
+    while (p === this.profile && !p.controller.signal.aborted && Date.now() - start < 30000) {
+      try {
+        await this.readChat(p, api)
+        const row = p.chat.messages.find(m => m.answerTo === id)
+        if (row && row.status !== 'waiting') return
+      } catch {
+        // Normal sync will also reconcile a temporarily unavailable server.
+      }
+      await new Promise(resolve => setTimeout(resolve, Date.now() - start < 8000 ? 450 : 1100))
+    }
+    if (p === this.profile && !p.controller.signal.aborted && p.answers.delete(id)) this.publish()
+  }
+
+  async answerQuestion({ id, selectedOptions = [], answerText = '' } = {}) {
     const p = this.profile
     if (!p.token) throw new Error('请先连接设备')
     if (typeof id !== 'string' || !id) throw new Error('无效的提问编号')
+    if (p.answers.has(id)) throw new Error('正在提交回答')
+    const text = [selectedOptions.join('、'), answerText.trim()].filter(Boolean).join('\n')
+    if (!text) throw new Error('请至少选择一个选项或填写回答内容')
+    const messageId = id + ':answered'
+    p.chat.sent(messageId)
+    p.answers.set(id, {
+      id: messageId, role: 'user', text, answerTo: id, at: new Date().toISOString(), status: 'waiting',
+    })
+    this.publish()
     try {
       const item = await request(
-        p,
-        '/v1/questions/' + encodeURIComponent(id) + '/answer',
-        {
-          selected_options: Array.isArray(selectedOptions) ? selectedOptions : [],
-          answer_text: typeof answerText === 'string' ? answerText : '',
-        },
-        p.controller.signal,
+        p, '/v1/questions/' + encodeURIComponent(id) + '/answer',
+        { selected_options: selectedOptions, answer_text: answerText.trim() }, p.controller.signal,
       )
       if (p === this.profile && !p.controller.signal.aborted) {
-        p.questions = (p.questions || []).filter(q => q.id !== id)
-        p.questionsDigest = JSON.stringify(p.questions)
-        this.publish()
-        void this.sync()
+        this.resolveCard(p, item)
+        void this.followAnswer(p, id)
       }
       return item
     } catch (error) {
-      if (error.status === 409 && p === this.profile && !p.controller.signal.aborted) {
-        p.questions = (p.questions || []).filter(q => q.id !== id)
-        p.questionsDigest = JSON.stringify(p.questions)
+      if (p === this.profile && !p.controller.signal.aborted) {
+        p.answers.delete(id)
         this.publish()
-        throw new Error('该提问已在其他设备处理')
+        void this.sync()
       }
+      if (error.status === 409) throw new Error('该提问已在其他设备处理')
       if (error.status === 400) throw new Error('请至少选择一个选项或填写回答内容')
       throw error
     }
+  }
+
+  resolveCard(p, item) {
+    p.questions = p.questions.filter(q => q.id !== item.id)
+    p.questionsDigest = JSON.stringify(p.questions)
+    const row = p.chat.messages.find(m => m.question?.id === item.id)
+    if (row) row.question = item
+    this.publish()
   }
 
   async dismissQuestion(id) {
@@ -1426,9 +1458,7 @@ class DesktopAgent {
         p.controller.signal,
       )
       if (p === this.profile && !p.controller.signal.aborted) {
-        p.questions = (p.questions || []).filter(q => q.id !== id)
-        p.questionsDigest = JSON.stringify(p.questions)
-        this.publish()
+        this.resolveCard(p, item)
         void this.sync()
       }
       return item
@@ -1437,6 +1467,7 @@ class DesktopAgent {
         p.questions = (p.questions || []).filter(q => q.id !== id)
         p.questionsDigest = JSON.stringify(p.questions)
         this.publish()
+        void this.sync()
         throw new Error('该提问已在其他设备处理')
       }
       throw error
