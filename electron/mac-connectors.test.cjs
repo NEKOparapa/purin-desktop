@@ -6,7 +6,7 @@ const vm = require('node:vm')
 const test = require('node:test')
 const { DesktopAgent } = require('./agent.cjs')
 const { macConnectors, runMacTool } = require('./mac-connectors.cjs')
-const { TerminalToolClient } = require('./terminal-tools.cjs')
+const { TerminalToolClient, availableTools, runCommand } = require('./terminal-tools.cjs')
 
 function platform(t, value) {
   const original = Object.getOwnPropertyDescriptor(process, 'platform')
@@ -141,4 +141,30 @@ test('unadvertised tools cannot execute and disabling a running connector cancel
   client.setExtraTools([], {})
   await active
   assert.equal(receipt.stderr, 'cancelled')
+})
+
+test('runCommand with background=true spawns detached process and survives return', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'purin-detached-'))
+  const marker = path.join(dir, 'done.txt')
+  const tool = process.platform === 'win32' ? 'powershell' : 'sh'
+  assert.ok(availableTools().includes(tool))
+  const command = process.platform === 'win32'
+    ? `Start-Sleep -Milliseconds 250; Set-Content -LiteralPath '${marker.replace(/'/g, "''")}' -Value 'ok'`
+    : `sleep 0.25 && printf ok > '${marker}'`
+  try {
+    const result = await runCommand(
+      { tool, arguments: { command, background: true }, timeout_seconds: 10 },
+      new AbortController().signal,
+    )
+    assert.equal(result.status, 'succeeded')
+    const parsed = JSON.parse(result.stdout)
+    assert.equal(parsed.background, true)
+    assert.equal(typeof parsed.pid, 'number')
+    for (let i = 0; i < 80 && !fs.existsSync(marker); i++) {
+      await new Promise(r => setTimeout(r, 50))
+    }
+    assert.equal(fs.readFileSync(marker, 'utf8').trim(), 'ok')
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
 })

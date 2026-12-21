@@ -67,7 +67,7 @@ class TextInputTracker {
     return {
       occurred_at: new Date(startMs).toISOString(),
       ...(endMs > startMs && { ended_at: new Date(endMs).toISOString() }),
-      text: protectQueuedText(rawToEmit, { hint: s.hint }),
+      text: protectQueuedText(rawToEmit, { hint: s.hint, windowTitle }),
       field_length: fieldLength,
       ...(windowTitle && { window_title: windowTitle }),
     }

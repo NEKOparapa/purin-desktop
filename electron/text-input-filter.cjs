@@ -95,13 +95,15 @@ const secretPrefixPatterns = [
 
 function redactSensitiveText(text, options = {}) {
   let result = text
+  const hintedOtp =
+    isVerificationCodeHint(options.hint) || isVerificationCodeHint(options.windowTitle)
 
-  // 1. Standalone verification code when the entire input is only a short numeric / hinted OTP code.
+  // 1. Standalone verification code only when the field or window carries an OTP/verification hint.
   if (
-    /^\d{4,8}$/.test(result) ||
-    /^\d{3}[\s-]\d{3}$/.test(result) ||
-    /^\d(?:[\s-]\d){3,7}$/.test(result) ||
-    (isVerificationCodeHint(options.hint) &&
+    hintedOtp &&
+    (/^\d{4,8}$/.test(result) ||
+      /^\d{3}[\s-]\d{3}$/.test(result) ||
+      /^\d(?:[\s-]\d){3,7}$/.test(result) ||
       /^(?=[A-Za-z0-9]{4,8}$)(?=[A-Za-z0-9]*\d)[A-Za-z0-9]{4,8}$/.test(result))
   ) {
     return PLACEHOLDER.code
@@ -194,14 +196,20 @@ function redactSensitiveText(text, options = {}) {
     (match, prefix, val) => (isAlreadyRedacted(val) ? match : prefix + PLACEHOLDER.code),
   )
 
-  // 10. Standalone high-entropy tokens (32+ chars, mixed case + digit or hex with letters + digits).
+  // 10. Standalone high-entropy tokens (32+ chars, mixed case + digit or hex with letters + digits),
+  // preserving public BitTorrent magnet infohashes (urn:btih: / urn:btmh:).
+  const replaceEntropy = (match, offset, full) => {
+    const prefix = full.slice(Math.max(0, offset - 9), offset).toLowerCase()
+    if (prefix.endsWith('urn:btih:') || prefix.endsWith('urn:btmh:')) return match
+    return PLACEHOLDER.token
+  }
   result = result.replace(
     /(?<![/\w-])(?=[A-Za-z0-9_-]{32,})(?=[A-Za-z0-9_-]*[a-z])(?=[A-Za-z0-9_-]*[A-Z])(?=[A-Za-z0-9_-]*\d)[A-Za-z0-9_-]{32,}(?![\w-])/g,
-    PLACEHOLDER.token,
+    replaceEntropy,
   )
   result = result.replace(
     /(?<![/\w-])(?=[0-9a-fA-F]{32,})(?=[0-9a-fA-F]*[a-fA-F])(?=[0-9a-fA-F]*\d)[0-9a-fA-F]{32,}(?![\w-])/g,
-    PLACEHOLDER.token,
+    replaceEntropy,
   )
 
   return result

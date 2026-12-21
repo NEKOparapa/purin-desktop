@@ -61,17 +61,51 @@ function runCommand(call, signal) {
   if (!Object.hasOwn(binaries, tool)) return failed('本机未提供该工具')
   if (typeof args?.command !== 'string' || !args.command.trim() ||
       Buffer.byteLength(args.command) > 8192 || args.command.includes('\0') ||
+      (args.background !== undefined && typeof args.background !== 'boolean') ||
       !Number.isInteger(seconds) || seconds < 1 || seconds > 120) return failed('命令或超时时间无效')
   if (signal.aborted) return failed('远程执行已关闭')
   const command = args.command
+  const background = args.background === true
   let argv
   if (tool === 'powershell') {
-    const source = "$ProgressPreference = 'SilentlyContinue'\n[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)\n" + command
+    const prelude = background
+      ? "$ProgressPreference = 'SilentlyContinue'\n"
+      : "$ProgressPreference = 'SilentlyContinue'\n[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)\n"
+    const source = prelude + command
     argv = ['-NoLogo', '-NoProfile', '-NonInteractive', '-OutputFormat', 'Text', '-EncodedCommand', Buffer.from(source, 'utf16le').toString('base64')]
   } else if (tool === 'cmd') {
-    argv = ['/d', '/s', '/c', '"chcp 65001>nul & ' + command + '"']
+    argv = background
+      ? ['/d', '/s', '/c', '"' + command + '"']
+      : ['/d', '/s', '/c', '"chcp 65001>nul & ' + command + '"']
   } else {
     argv = ['-c', command]
+  }
+  if (background) {
+    return new Promise(resolve => {
+      let settled = false
+      const child = spawn(binaries[tool], argv, {
+        cwd: os.homedir(), windowsHide: true, windowsVerbatimArguments: tool === 'cmd',
+        detached: process.platform !== 'win32', stdio: 'ignore',
+      })
+      child.once('error', error => {
+        if (settled) return
+        settled = true
+        resolve(failed(error?.message || '启动后台进程失败'))
+      })
+      child.once('spawn', () => {
+        if (settled) return
+        settled = true
+        const pid = child.pid ?? null
+        child.unref()
+        resolve({
+          status: 'succeeded',
+          stdout: JSON.stringify({ background: true, pid }),
+          stderr: '',
+          exit_code: 0,
+          truncated: false,
+        })
+      })
+    })
   }
   return new Promise(resolve => {
     const stdout = outputBuffer(), stderr = outputBuffer()

@@ -88,6 +88,8 @@ test('redacts suspected JWT, Bearer, query, labeled and high-entropy tokens', ()
     redactSensitiveText(`hash 0123456789abcdef0123456789abcdef`),
     `hash ${PLACEHOLDER.token}`,
   )
+  const magnet = 'magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&dn=archive'
+  assert.equal(redactSensitiveText(magnet), magnet)
 })
 
 test('redacts suspected bank card numbers without mangling normal numbers', () => {
@@ -101,13 +103,15 @@ test('redacts suspected bank card numbers without mangling normal numbers', () =
   assert.equal(redactSensitiveText(normal), normal)
 })
 
-test('redacts suspected verification codes in context and standalone inputs', () => {
+test('redacts suspected verification codes in context or OTP-hinted inputs without mangling search IDs', () => {
   assert.equal(redactSensitiveText('验证码 482910'), `验证码 ${PLACEHOLDER.code}`)
   assert.equal(redactSensitiveText('登录校验码是：8392，五分钟有效'), `登录校验码是：${PLACEHOLDER.code}，五分钟有效`)
   assert.equal(redactSensitiveText('482910 是验证码'), `${PLACEHOLDER.code} 是验证码`)
   assert.equal(redactSensitiveText('Your OTP: 739104'), `Your OTP: ${PLACEHOLDER.code}`)
-  assert.equal(redactSensitiveText('482910'), PLACEHOLDER.code)
-  assert.equal(redactSensitiveText('482 910'), PLACEHOLDER.code)
+  assert.equal(redactSensitiveText('482910'), '482910')
+  assert.equal(redactSensitiveText('12345678'), '12345678')
+  assert.equal(redactSensitiveText('482910', { hint: '验证码' }), PLACEHOLDER.code)
+  assert.equal(redactSensitiveText('482 910', { windowTitle: '输入短信验证码' }), PLACEHOLDER.code)
   assert.equal(redactSensitiveText('A9K2M4', { hint: '请输入短信验证码' }), PLACEHOLDER.code)
 
   // Normal digits inside prose must stay intact.
