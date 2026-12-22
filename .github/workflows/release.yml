@@ -18,19 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: windows-latest
-            platform: win
-          - os: macos-15-intel
-            platform: mac-x64
-            arch: x64
-            app: mac
-            asset: Purin-macOS-x86_64.dmg
-          - os: macos-latest
-            platform: mac-arm64
-            arch: arm64
-            app: mac-arm64
-            asset: Purin-macOS-arm64.dmg
+        os: [windows-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -54,12 +42,12 @@ jobs:
             echo "::error::The Git tag must be v$version"
             exit 1
           fi
-      - run: npm ci
+      - run: npm ci --prefer-offline --fetch-retries=4 --fetch-retry-mintimeout=5000 --fetch-retry-maxtimeout=30000
       - run: npm test
       - run: npm run build
 
       - name: Build Windows installer
-        if: matrix.platform == 'win'
+        if: runner.os == 'Windows'
         env:
           WIN_CSC_LINK: ${{ github.event_name == 'push' && secrets.WIN_CSC_LINK || '' }}
           WIN_CSC_KEY_PASSWORD: ${{ github.event_name == 'push' && secrets.WIN_CSC_KEY_PASSWORD || '' }}
@@ -68,6 +56,11 @@ jobs:
           if [[ -n "$WIN_CSC_LINK" ]]; then options+=(-c.forceCodeSigning=true); fi
           npx --no-install electron-builder --win --x64 --arm64 --publish never "${options[@]}"
 
+      - name: Verify Windows installer and update metadata
+        if: runner.os == 'Windows'
+        run: node scripts/verify-release.cjs win
+
+      # One Intel runner can package and mount both DMGs, including the arm64 cross-build.
       - name: Check macOS distribution credentials
         id: mac_signing
         if: runner.os == 'macOS'
@@ -76,9 +69,11 @@ jobs:
             ${{ github.event_name == 'push' && secrets.CSC_LINK != '' && secrets.CSC_KEY_PASSWORD != '' &&
             secrets.APPLE_ID != '' && secrets.APPLE_APP_SPECIFIC_PASSWORD != '' && secrets.APPLE_TEAM_ID != '' }}
         run: echo "ready=$READY" >> "$GITHUB_OUTPUT"
-      - name: Build ad-hoc macOS installer
+      - name: Build ad-hoc macOS installers
         if: runner.os == 'macOS' && steps.mac_signing.outputs.ready != 'true'
-        run: npm run package:mac:${{ matrix.arch }} -- -c.mac.identity=- -c.mac.notarize=false
+        run: |
+          npm run package:mac:x64 -- -c.mac.identity=- -c.mac.notarize=false
+          npm run package:mac:arm64 -- -c.mac.identity=- -c.mac.notarize=false
       - name: Sign and notarize macOS release
         if: runner.os == 'macOS' && steps.mac_signing.outputs.ready == 'true'
         env:
@@ -88,13 +83,18 @@ jobs:
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
-          npm run package:mac:${{ matrix.arch }} -- -c.forceCodeSigning=true
-          app=release/${{ matrix.app }}/Purin.app
-          codesign --verify --deep --strict "$app"
-          spctl --assess --type execute "$app"
-          xcrun stapler validate "$app"
-      - name: Verify installer and version
-        run: node scripts/verify-release.cjs ${{ matrix.platform }}
+          npm run package:mac:x64 -- -c.forceCodeSigning=true
+          npm run package:mac:arm64 -- -c.forceCodeSigning=true
+          for app in release/mac/Purin.app release/mac-arm64/Purin.app; do
+            codesign --verify --deep --strict "$app"
+            spctl --assess --type execute "$app"
+            xcrun stapler validate "$app"
+          done
+      - name: Verify both macOS architectures and versions
+        if: runner.os == 'macOS'
+        run: |
+          node scripts/verify-release.cjs mac-x64
+          node scripts/verify-release.cjs mac-arm64
       - uses: actions/upload-artifact@v7
         if: runner.os == 'Windows'
         with:
@@ -108,11 +108,13 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: runner.os == 'macOS'
         with:
-          name: release-${{ matrix.platform }}
+          name: release-mac
           if-no-files-found: error
           overwrite: true
           compression-level: 0
-          path: release/${{ matrix.asset }}
+          path: |
+            release/Purin-macOS-x86_64.dmg
+            release/Purin-macOS-arm64.dmg
 
   publish:
     needs: build
