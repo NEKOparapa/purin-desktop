@@ -71,9 +71,7 @@ jobs:
         run: echo "ready=$READY" >> "$GITHUB_OUTPUT"
       - name: Build ad-hoc macOS installers
         if: runner.os == 'macOS' && steps.mac_signing.outputs.ready != 'true'
-        run: |
-          npm run package:mac:x64 -- -c.mac.identity=- -c.mac.notarize=false
-          npm run package:mac:arm64 -- -c.mac.identity=- -c.mac.notarize=false
+        run: bash .github/scripts/package-mac.sh -c.mac.identity=- -c.mac.notarize=false
       - name: Sign and notarize macOS release
         if: runner.os == 'macOS' && steps.mac_signing.outputs.ready == 'true'
         env:
@@ -83,8 +81,7 @@ jobs:
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
-          npm run package:mac:x64 -- -c.forceCodeSigning=true
-          npm run package:mac:arm64 -- -c.forceCodeSigning=true
+          bash .github/scripts/package-mac.sh -c.forceCodeSigning=true
           for app in release/mac/Purin.app release/mac-arm64/Purin.app; do
             codesign --verify --deep --strict "$app"
             spctl --assess --type execute "$app"
