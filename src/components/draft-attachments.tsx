@@ -17,7 +17,7 @@ export function DraftAttachments({ items, sending, remove }: {
               <div className="draft-cover"><FileText size={17} aria-hidden="true" /></div>
               <div>
                 <strong>{item.material.title}</strong>
-                <small>{item.material.summary || item.name}</small>
+                <small>{item.material.source ? t('{0} 个附件', item.material.source.count) + ' · ' : ''}{item.material.summary || item.name}</small>
               </div>
             </div>
           ) : (

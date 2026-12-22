@@ -194,6 +194,7 @@ function start() {
     enterPetMode: () => desktopPet.enter(),
     downloadHistoryFile: file => agent.downloadHistoryFile(file, chooseAttachmentPath),
     downloadNotificationFile: file => agent.downloadNotificationFile(file, chooseAttachmentPath),
+    materialDownload: input => agent.materialDownload(input, chooseAttachmentPath),
     async chooseObsidianVault() {
       const result = await dialog.showOpenDialog(appWindow, {
         title: agent.language === 'en' ? 'Choose an Obsidian vault folder' : '选择 Obsidian 仓库文件夹',

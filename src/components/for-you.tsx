@@ -13,7 +13,8 @@ import {
   Target,
   X,
 } from 'lucide-react'
-import type { ForYouData, Material } from '@/lib/desktop'
+import type { ForYouData, Material, MaterialFile } from '@/lib/desktop'
+import { MaterialDownloads } from './material-downloads'
 import type { MaterialDraft } from '@/lib/chat-media'
 import { AnnotationButton } from './material-annotations'
 import { dateFormatter, t } from '@/lib/i18n'
@@ -47,6 +48,7 @@ function Reader({
   busy: boolean
 }) {
   const [content, setContent] = useState<string>()
+  const [files, setFiles] = useState<MaterialFile[]>([])
   const body = useRef<HTMLDivElement>(null)
   const markdown = /\.(md|markdown)$/i.test(item.name)
   const [failed, setFailed] = useState(false)
@@ -57,6 +59,8 @@ function Reader({
       ?.forYou({ connectionRevision: revision, id: item.id, action: 'read' })
       .then((result) => {
         if (!current) return
+        if (result.version && result.version !== item.version) throw new Error('material changed')
+        setFiles(result.attachments ?? [])
         setContent(result.content)
         markRead(item.id)
       })
@@ -66,7 +70,7 @@ function Reader({
     return () => {
       current = false
     }
-  }, [item.id, revision, markRead, retry])
+  }, [item.id, item.version, revision, markRead, retry])
   return (
     <>
       <article>
@@ -92,6 +96,7 @@ function Reader({
             )}
           </div>
         )}
+        <MaterialDownloads id={item.id} revision={revision} files={files} />
       </article>
       <footer>
         <button
@@ -99,6 +104,7 @@ function Reader({
           disabled={content === undefined || busy}
           onClick={() => content !== undefined && bring({
             id: item.id, name: item.name, title: title(item), summary: item.summary, content,
+            version: item.version, count: files.length,
           })}
         >
           <MessageCircle />

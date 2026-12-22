@@ -56,6 +56,8 @@ interface DraftImage {
 
 export type MaterialDraft = {
   id: string
+  version?: number
+  count?: number
   name: string
   title: string
   summary: string
@@ -69,7 +71,7 @@ export type DraftAttachment =
       id: string
       name: string
       file: File
-      material?: { title: string; summary: string }
+      material?: { title: string; summary: string; source?: {id: string; version: number; count: number} }
       uploaded?: ChatFileRef
     }
 
@@ -80,9 +82,12 @@ export function attachMaterial(items: DraftAttachment[], draft: MaterialDraft): 
   if (index < 0 && items.length >= maxAttachments)
     throw new Error(t('每条消息最多可添加 {0} 个附件。', maxAttachments))
   const next = items.slice()
+  const source = draft.count && draft.version
+    ? { id: draft.id, version: draft.version, count: draft.count }
+    : undefined
   next[index < 0 ? items.length : index] = {
     kind: 'file', id, name: draft.name,
-    material: { title: draft.title, summary: draft.summary },
+    material: { title: draft.title, summary: draft.summary, ...(source && { source }) },
     file: new File([draft.content], draft.name, { type: 'text/plain' }),
   }
   return next

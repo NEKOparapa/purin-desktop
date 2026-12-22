@@ -290,6 +290,50 @@
   line-height: 1.9;
   white-space: pre-wrap;
 }
+.material-downloads {
+  margin-top: 30px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.material-downloads h3 {
+  font-weight: 600;
+  font-size: 14px;
+}
+.material-file {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 6px 10px 12px;
+  margin-top: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+.material-file > svg, .material-file button {
+  color: var(--primary);
+}
+.material-file strong {
+  font-size: 14px;
+  font-weight: 500;
+}
+.material-file small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+}
+.material-file small[data-error='true'] { color: var(--error); }
+.material-file progress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 5px;
+  margin-top: 6px;
+  accent-color: var(--primary);
+  border-radius: 5px;
+  overflow: hidden;
+}
+.material-file progress::-webkit-progress-bar { background: var(--line); }
+.material-file progress::-webkit-progress-value { background: var(--primary); }
 .support-reader footer {
   padding: 16px clamp(12px, 3vw, 40px);
   border-top: 1px solid var(--line);

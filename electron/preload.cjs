@@ -46,6 +46,7 @@ contextBridge.exposeInMainWorld('purin', {
   answerQuestion: (payload) => ipcRenderer.invoke('agent:answerQuestion', payload),
   dismissQuestion: (id) => ipcRenderer.invoke('agent:dismissQuestion', id),
   downloadNotificationFile: (file) => ipcRenderer.invoke('agent:downloadNotificationFile', file),
+  materialDownload: input => ipcRenderer.invoke('agent:materialDownload', input),
   onNotice: (callback) => {
     const listener = (_event, notice) => callback(notice)
     ipcRenderer.on('agent:notice', listener)

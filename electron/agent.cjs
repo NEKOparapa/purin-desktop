@@ -22,6 +22,7 @@ const { codingConnectors, runCodingTool } = require('./coding-connectors.cjs')
 const codingInstaller = require('./coding-install.cjs')
 const { notificationPath, pageRoute, validatePage, validCalendarNotice, deliverPending } = require('./notifications.cjs')
 const devicePlatforms = { win32: 'windows', darwin: 'macos' }
+const { transfer, validFile } = require('./material-download.cjs')
 
 function connectorHandlers(p) {
   const handlers = Object.fromEntries(
@@ -514,7 +515,9 @@ class DesktopAgent {
     if (action) {
       if (typeof id !== 'string' || !/^[a-zA-Z0-9_-]{1,128}$/.test(id))
         throw new Error('无效的支援编号')
-      if (action === 'annotations')
+      if (action === 'chat-file' && Number.isSafeInteger(version) && version >= 1)
+        path += '/materials/' + id + '/chat-file'
+      else if (action === 'annotations')
         path += '/materials/' + id + '/annotations'
       else if (['read', 'archive', 'restore'].includes(action))
         path += '/materials/' + id + '/' + action
@@ -522,7 +525,7 @@ class DesktopAgent {
         path += '/focuses/' + id + '/' + version + '/' + action
       else throw new Error('无效的支援操作')
     }
-    const body = action === 'annotations'
+    const body = action === 'chat-file' ? { version } : action === 'annotations'
       ? (change === undefined ? undefined : { change })
       : action ? {} : undefined
     const result = await request(p, path, body, p.controller.signal)
@@ -534,6 +537,11 @@ class DesktopAgent {
         && typeof f.next_step === 'string' && Number.isSafeInteger(f.version))))
       throw new Error('支援内容格式无效')
     if (action === 'read' && typeof result?.content !== 'string') throw new Error('资料格式无效')
+    if (action === 'read' && result.attachments !== undefined &&
+        (!Array.isArray(result.attachments) || !result.attachments.every(validFile)))
+      throw new Error('附件格式无效')
+    if (action === 'chat-file' && (!/^doc_[a-f0-9]{64}$/.test(result?.id) ||
+        typeof result?.name !== 'string')) throw new Error('文件回执无效')
     if (action === 'annotations' && (!Array.isArray(result?.annotations) ||
       !result.annotations.every(note => typeof note?.id === 'string' &&
         typeof note.text === 'string' && typeof note.quote === 'string' &&
@@ -567,6 +575,14 @@ class DesktopAgent {
     const result = await request(p, notificationPath(id) + '/read', {}, p.controller.signal)
     if (p !== this.profile) throw new Error('连接已更改')
     return validatePage({ items: [result], next_cursor: null }).items[0]
+  }
+
+  materialDownload(input, choosePath) {
+    const p = this.profile
+    return transfer(p, input, choosePath, (start, signal) => fetchResponse(
+      p, '/v1/for-you/materials/' + input.id + '/files/' + input.file.id,
+      { method: 'GET', signal, headers: start ? { Range: 'bytes=' + start + '-' } : {} },
+    ))
   }
 
   downloadNotificationFile({notificationId, file}, choosePath) {

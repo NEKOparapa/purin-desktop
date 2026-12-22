@@ -3,6 +3,17 @@ import { useRef, useState } from 'react'
 import { attachMaterial, droppedChatFiles, maxAttachments, prepareAttachment, type DraftAttachment, type MaterialDraft } from './chat-media'
 import type { ChatAttachments, UploadChatFile } from './desktop'
 
+async function materialDocument(source: {id: string; version: number}, revision: number) {
+  try {
+    return await window.purin!.forYou({
+      action: 'chat-file', id: source.id, version: source.version, connectionRevision: revision,
+    })
+  } catch (error) {
+    if (/HTTP (404|409)/.test(String(error))) throw new Error(t('资料已更新，请重新添加。'))
+    throw error
+  }
+}
+
 export function useChatAttachments() {
   const [attachments, setAttachments] = useState<DraftAttachment[]>([])
   const [readingFiles, setReadingFiles] = useState(false)
@@ -38,7 +49,9 @@ export function useChatAttachments() {
         if (!ref) {
           if (revision === undefined) throw new Error(t('设备连接已更改'))
           setUploading(item.name)
-          const uploaded = await upload(item.name, await item.file.arrayBuffer(), revision)
+          const uploaded = item.material?.source
+            ? await materialDocument(item.material.source, revision)
+            : await upload(item.name, await item.file.arrayBuffer(), revision)
           setAttachments(current => current.map(a => a.id === item.id ? { ...item, uploaded } : a))
           ref = uploaded
         }

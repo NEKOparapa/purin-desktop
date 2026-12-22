@@ -65,4 +65,4 @@ async function saveHistoryFile({ id, name }, choosePath, getFile) {
   }
 }
 
-module.exports = { saveHistoryFile, readHistoryImage }
+module.exports = { saveHistoryFile, readHistoryImage, suggestedName }

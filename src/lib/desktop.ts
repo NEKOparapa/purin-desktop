@@ -38,6 +38,11 @@ export function setBrowserCloseAction(action: CloseAction) {
 
 export interface DeviceFile { id: string; name: string; size_bytes: number; content_type: string }
 export type NoticeAction = 'confirm' | 'snooze10' | 'snooze30' | 'undo'
+export interface MaterialFile { id: string; name: string; size: number; sha256: string }
+export interface DownloadProgress {
+  state: 'idle' | 'running' | 'paused' | 'failed' | 'saved'
+  received: number
+}
 export interface Material {
   id: string
   name: string
@@ -370,7 +375,9 @@ declare global {
       notificationPage(cursor?: string): Promise<ResultsPage<DeviceNotice>>
       readNotification(id: string): Promise<DeviceNotice>
       notificationAction(options: {id: string; action: NoticeAction; connectionRevision?: number}): Promise<DeviceNotice>
-      forYou(options: SupportRequest & {id: string; action: 'read'}): Promise<{content: string}>
+      forYou(options: SupportRequest & {id: string; action: 'read'}): Promise<{content: string; version?: number; attachments?: MaterialFile[]}>
+      forYou(options: SupportRequest & {id: string; action: 'chat-file'; version: number}): Promise<ChatFileRef>
+      materialDownload(options: {id: string; file: MaterialFile; action: 'start' | 'pause' | 'status'; revision?: number}): Promise<DownloadProgress>
       forYou(options: SupportRequest & {id: string; action: 'annotations'; change?: AnnotationChange}): Promise<{annotations: MaterialAnnotation[]}>
       forYou(options: SupportRequest & {id: string; action: 'archive' | 'restore' | 'pause' | 'resume'; version?: number}): Promise<unknown>
       forYou(options: SupportRequest): Promise<ForYouData>
