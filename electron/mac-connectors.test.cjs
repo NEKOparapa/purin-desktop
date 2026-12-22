@@ -160,10 +160,21 @@ test('runCommand with background=true spawns detached process and survives retur
     const parsed = JSON.parse(result.stdout)
     assert.equal(parsed.background, true)
     assert.equal(typeof parsed.pid, 'number')
-    for (let i = 0; i < 80 && !fs.existsSync(marker); i++) {
+    // Cold PowerShell startup can take several seconds on a busy Windows runner.
+    // A file may also become visible before Set-Content has finished writing it.
+    const deadline = performance.now() + 20_000
+    let content = ''
+    while (!content && performance.now() < deadline) {
+      try {
+        content = fs.readFileSync(marker, 'utf8').trim()
+      } catch (error) {
+        if (error.code !== 'ENOENT' && error.code !== 'EBUSY') throw error
+      }
+      if (content) break
       await new Promise(r => setTimeout(r, 50))
     }
-    assert.equal(fs.readFileSync(marker, 'utf8').trim(), 'ok')
+    assert.ok(content, `Background ${tool} process ${parsed.pid} did not write its marker within 20s`)
+    assert.equal(content, 'ok')
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
   }
