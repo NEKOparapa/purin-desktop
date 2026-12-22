@@ -5,7 +5,29 @@ const os = require('node:os')
 const path = require('node:path')
 const { DesktopAgent } = require('./agent.cjs')
 const { ChatHistory } = require('./chat-history.cjs')
-const { droppedChatFiles } = require('../src/lib/chat-media.ts')
+const { attachMaterial, droppedChatFiles } = require('../src/lib/chat-media.ts')
+
+test('a material has a compact preview and one UTF-8 file, updated in place on reselect', async () => {
+  const draft = {
+    id: 'm', name: '演示.md', title: '演示', summary: '三个镜头', content: '# 演示\n镜头 🎥',
+  }
+  const photo = { kind: 'image', id: 'photo', name: 'a.jpg', url: 'data:' }
+  const items = attachMaterial([photo], draft)
+  assert.equal(items[0], photo)
+  const file = items[1]
+  assert.equal(file.kind, 'file')
+  assert.equal(file.file.name, draft.name)
+  assert.equal(await file.file.text(), draft.content)
+  assert.deepEqual(file.material, { title: draft.title, summary: draft.summary })
+  file.uploaded = { id: 'old', name: draft.name }
+  const full = [...items, { ...photo, id: '2' }, { ...photo, id: '3' }]
+  assert.throws(() => attachMaterial(full, { ...draft, id: 'another' }), /4/)
+  const replaced = attachMaterial(full, { ...draft, content: '第二版' })
+  assert.equal(replaced.length, 4)
+  assert.equal(replaced[1].uploaded, undefined)
+  assert.equal(await replaced[1].file.text(), '第二版')
+  assert.equal(await full[1].file.text(), draft.content)
+})
 
 test('pet drops keep supported files after the drag data store closes', async () => {
   let accessible = true

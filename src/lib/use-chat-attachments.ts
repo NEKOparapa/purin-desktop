@@ -1,6 +1,6 @@
 import { t } from '@/lib/i18n'
 import { useRef, useState } from 'react'
-import { droppedChatFiles, maxAttachments, prepareAttachment, type DraftAttachment } from './chat-media'
+import { attachMaterial, droppedChatFiles, maxAttachments, prepareAttachment, type DraftAttachment, type MaterialDraft } from './chat-media'
 import type { ChatAttachments, UploadChatFile } from './desktop'
 
 export function useChatAttachments() {
@@ -52,6 +52,7 @@ export function useChatAttachments() {
 
   return {
     attachments, readingFiles, uploading, addFiles, prepareMessage,
+    addMaterial: (draft: MaterialDraft) => setAttachments(attachMaterial(attachments, draft)),
     removeAttachment: (id: string) => setAttachments(current => current.filter(a => a.id !== id)),
     clearAttachments: () => setAttachments([]),
   }

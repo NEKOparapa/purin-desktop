@@ -257,6 +257,7 @@
   color: light-dark(#2f826b, #97e0ca);
 }
 .support-reader {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -301,6 +302,16 @@
   padding: 10px 14px;
   font-weight: 500;
 }
+@container (max-width: 400px) {
+  .support-reader footer {
+    gap: 6px;
+    padding: 12px;
+  }
+  .support-reader footer button {
+    padding-inline: 9px;
+    gap: 5px;
+  }
+}
 .for-you .support-primary {
   background: var(--primary);
   color: var(--on-primary);
@@ -317,9 +328,5 @@
   }
   .for-you[data-detail='true'] .support-list {
     display: none;
-  }
-  .support-reader .support-back {
-    align-self: start;
-    margin: 8px 0 0 8px;
   }
 }

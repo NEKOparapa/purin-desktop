@@ -58,6 +58,18 @@ export interface Focus {
 }
 export interface ForYouData { materials: Material[]; focuses: Focus[]; enabled: boolean }
 type SupportRequest = { connectionRevision?: number }
+export interface MaterialAnnotation {
+  id: string
+  quote: string
+  text: string
+  version: number
+  material_version: number
+  updated_at: string
+}
+export type AnnotationChange =
+  | { action: 'add'; version: number; text: string; quote: string }
+  | { action: 'edit'; version: number; annotation_id: string; text: string }
+  | { action: 'delete'; version: number; annotation_id: string }
 export interface DeviceNotice {
   confirmed: boolean
   reminded: boolean
@@ -359,6 +371,7 @@ declare global {
       readNotification(id: string): Promise<DeviceNotice>
       notificationAction(options: {id: string; action: NoticeAction; connectionRevision?: number}): Promise<DeviceNotice>
       forYou(options: SupportRequest & {id: string; action: 'read'}): Promise<{content: string}>
+      forYou(options: SupportRequest & {id: string; action: 'annotations'; change?: AnnotationChange}): Promise<{annotations: MaterialAnnotation[]}>
       forYou(options: SupportRequest & {id: string; action: 'archive' | 'restore' | 'pause' | 'resume'; version?: number}): Promise<unknown>
       forYou(options: SupportRequest): Promise<ForYouData>
       answerQuestion(payload: {

@@ -54,6 +54,14 @@ interface DraftImage {
   url: string
 }
 
+export type MaterialDraft = {
+  id: string
+  name: string
+  title: string
+  summary: string
+  content: string
+}
+
 export type DraftAttachment =
   | DraftImage
   | {
@@ -61,8 +69,24 @@ export type DraftAttachment =
       id: string
       name: string
       file: File
+      material?: { title: string; summary: string }
       uploaded?: ChatFileRef
     }
+
+// Keep the exact version the user read. Only the normal send path uploads it.
+export function attachMaterial(items: DraftAttachment[], draft: MaterialDraft): DraftAttachment[] {
+  const id = 'material:' + draft.id
+  const index = items.findIndex(item => item.id === id)
+  if (index < 0 && items.length >= maxAttachments)
+    throw new Error(t('每条消息最多可添加 {0} 个附件。', maxAttachments))
+  const next = items.slice()
+  next[index < 0 ? items.length : index] = {
+    kind: 'file', id, name: draft.name,
+    material: { title: draft.title, summary: draft.summary },
+    file: new File([draft.content], draft.name, { type: 'text/plain' }),
+  }
+  return next
+}
 
 export async function prepareAttachment(file: File): Promise<DraftAttachment> {
   if (file.size > 32 * 1024 * 1024)

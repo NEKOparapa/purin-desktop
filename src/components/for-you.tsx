@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   Archive,
   ArchiveRestore,
-  ArrowLeft,
   BookOpen,
+  ChevronLeft,
   ChevronRight,
   FileText,
   MessageCircle,
@@ -14,7 +14,10 @@ import {
   X,
 } from 'lucide-react'
 import type { ForYouData, Material } from '@/lib/desktop'
+import type { MaterialDraft } from '@/lib/chat-media'
+import { AnnotationButton } from './material-annotations'
 import { dateFormatter, t } from '@/lib/i18n'
+import type { Page } from './desktop-layout'
 import { MarkdownBody } from './markdown-body'
 import './for-you.css'
 
@@ -39,11 +42,12 @@ function Reader({
   item: Material
   revision?: number
   markRead: (id: string) => void
-  bring: (text: string) => void
+  bring: (entry: MaterialDraft) => void
   archive: () => void
   busy: boolean
 }) {
   const [content, setContent] = useState<string>()
+  const body = useRef<HTMLDivElement>(null)
   const markdown = /\.(md|markdown)$/i.test(item.name)
   const [failed, setFailed] = useState(false)
   const [retry, setRetry] = useState(0)
@@ -79,21 +83,33 @@ function Reader({
           >
             {t('读取失败，点击重试')}
           </button>
-        ) : markdown && content !== undefined ? (
-          <MarkdownBody text={content} />
         ) : (
-          <div className="support-body">{content ?? t('正在读取…')}</div>
+          <div ref={body}>
+            {markdown && content !== undefined ? (
+              <MarkdownBody text={content} />
+            ) : (
+              <div className="support-body">{content ?? t('正在读取…')}</div>
+            )}
+          </div>
         )}
       </article>
       <footer>
         <button
           className="support-primary"
           disabled={content === undefined || busy}
-          onClick={() => bring('《' + title(item) + '》\n' + content)}
+          onClick={() => content !== undefined && bring({
+            id: item.id, name: item.name, title: title(item), summary: item.summary, content,
+          })}
         >
           <MessageCircle />
           {t('带到对话')}
         </button>
+        <AnnotationButton
+          item={item}
+          revision={revision}
+          body={body}
+          disabled={content === undefined || busy}
+        />
         <button disabled={busy} onClick={archive}>
           {item.archived ? <ArchiveRestore /> : <Archive />}
           {item.archived ? t('移回已备好') : t('归档')}
@@ -106,22 +122,24 @@ function Reader({
 type View = 'all' | 'materials' | 'focuses'
 
 export function ForYou({
-  visible,
-  archived,
+  page,
+  onNavigate,
   connected,
   revision,
   onUnread,
   bring,
   settings,
 }: {
-  visible: boolean
-  archived: boolean
+  page: Page
+  onNavigate: (page: Page) => void
   connected: boolean
   revision?: number
   onUnread: (unread: boolean) => void
-  bring: (text: string) => void
+  bring: (entry: string | MaterialDraft) => void
   settings: () => void
 }) {
+  const visible = page !== 'chat'
+  const archived = page === 'archive'
   const [data, setData] = useState<ForYouData>()
   const [selected, setSelected] = useState<string>()
   const [view, setView] = useState<View>('all')
@@ -248,8 +266,14 @@ export function ForYou({
         : view === 'all'
           ? t('资料和跟进事项会出现在这里。')
           : t('准备好的资料会出现在这里。')
-  return (
-    <section className="for-you" aria-label={t('为你')} data-detail={!!current}>
+  const detail = narrow && !!current
+  const backLabel = detail ? t('返回列表') : archived ? t('返回为你') : t('返回对话')
+  function back() {
+    if (detail) setSelected(undefined)
+    else onNavigate(archived ? 'for-you' : 'chat')
+  }
+  const content = (
+    <section className="for-you" aria-label={t('为你')} data-detail={detail}>
       <div className="support-list">
         <header className="support-bar">
           {searching ? (
@@ -398,15 +422,6 @@ export function ForYou({
       </div>
       {current && (
         <div className="support-reader" key={current.id}>
-          {narrow && (
-            <button
-              className="support-back"
-              onClick={() => setSelected(undefined)}
-            >
-              <ArrowLeft />
-              {archived ? t('已归档') : t('为你')}
-            </button>
-          )}
           {error && (
             <button onClick={refresh}>{t('操作失败，点击刷新')}</button>
           )}
@@ -456,5 +471,32 @@ export function ForYou({
         </div>
       )}
     </section>
+  )
+  return (
+    <>
+      <nav className="page-actions" aria-label={t('页面导航')}>
+        <button
+          type="button"
+          className="page-switch"
+          aria-label={backLabel}
+          title={backLabel}
+          onClick={back}
+        >
+          <ChevronLeft size={20} aria-hidden="true" />
+        </button>
+        {!archived && !detail && (
+          <button
+            type="button"
+            className="page-archive"
+            aria-label={t('归档')}
+            title={t('归档')}
+            onClick={() => onNavigate('archive')}
+          >
+            <Archive size={18} aria-hidden="true" />
+          </button>
+        )}
+      </nav>
+      {content}
+    </>
   )
 }

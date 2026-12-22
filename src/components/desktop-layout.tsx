@@ -1,6 +1,6 @@
 import { t } from '@/lib/i18n'
 import { type ReactNode } from 'react'
-import { Archive, ArrowLeft, ChevronLeft, Heart, Settings2 } from 'lucide-react'
+import { Heart, Settings2 } from 'lucide-react'
 import { DialogContent, DialogTrigger } from './ui/dialog'
 
 export type Page = 'chat' | 'for-you' | 'archive'
@@ -18,35 +18,23 @@ export function DesktopLayout({
   onNavigate: (page: Page) => void
   settings: ReactNode
 }) {
-  const chat = page === 'chat'
-  const archived = page === 'archive'
-  const label = chat
-    ? unread
-      ? t('打开为你，有未读资料')
-      : t('打开为你')
-    : t('返回对话')
+  const label = unread ? t('打开为你，有未读资料') : t('打开为你')
   return (
     <div className="app-shell" data-page={page}>
       <header className="window-titlebar" aria-label={t('窗口标题栏')} />
-      <nav className="page-actions" aria-label={t('页面导航')}>
-        <button
-          type="button"
-          className="page-switch"
-          aria-label={label}
-          title={label}
-          onClick={() => onNavigate(chat ? 'for-you' : 'chat')}
-        >
-          {chat ? (
+      {page === 'chat' && (
+        <nav className="page-actions" aria-label={t('页面导航')}>
+          <button
+            type="button"
+            className="page-switch"
+            aria-label={label}
+            title={label}
+            onClick={() => onNavigate('for-you')}
+          >
             <Heart size={20} aria-hidden="true" />
-          ) : (
-            <ChevronLeft size={20} aria-hidden="true" />
-          )}
-          {chat ? t('为你') : t('对话')}
-          {chat && unread && (
-            <span className="support-unread" aria-hidden="true" />
-          )}
-        </button>
-        {chat ? (
+            {t('为你')}
+            {unread && <span className="support-unread" aria-hidden="true" />}
+          </button>
           <DialogTrigger asChild>
             <button
               type="button"
@@ -57,25 +45,8 @@ export function DesktopLayout({
               <Settings2 size={18} aria-hidden="true" />
             </button>
           </DialogTrigger>
-        ) : (
-          <button
-            type="button"
-            className="page-archive"
-            aria-label={archived ? t('返回') : t('归档')}
-            title={archived ? undefined : t('归档')}
-            onClick={() => onNavigate(archived ? 'for-you' : 'archive')}
-          >
-            {archived ? (
-              <>
-                <ArrowLeft size={18} aria-hidden="true" />
-                {t('返回')}
-              </>
-            ) : (
-              <Archive size={18} aria-hidden="true" />
-            )}
-          </button>
-        )}
-      </nav>
+        </nav>
+      )}
       {children}
       <DialogContent
         className="detail-dialog settings-dialog"

@@ -507,20 +507,25 @@ class DesktopAgent {
     this.capture()
   }
 
-  async forYou({ connectionRevision, id, action, version }) {
+  async forYou({ connectionRevision, id, action, version, change }) {
     const p = this.profile
     if (!p.token || connectionRevision !== p.revision) throw new Error('连接已更改')
     let path = '/v1/for-you'
     if (action) {
       if (typeof id !== 'string' || !/^[a-zA-Z0-9_-]{1,128}$/.test(id))
         throw new Error('无效的支援编号')
-      if (['read', 'archive', 'restore'].includes(action))
+      if (action === 'annotations')
+        path += '/materials/' + id + '/annotations'
+      else if (['read', 'archive', 'restore'].includes(action))
         path += '/materials/' + id + '/' + action
       else if (['pause', 'resume'].includes(action) && Number.isSafeInteger(version) && version >= 0)
         path += '/focuses/' + id + '/' + version + '/' + action
       else throw new Error('无效的支援操作')
     }
-    const result = await request(p, path, action ? {} : undefined, p.controller.signal)
+    const body = action === 'annotations'
+      ? (change === undefined ? undefined : { change })
+      : action ? {} : undefined
+    const result = await request(p, path, body, p.controller.signal)
     if (p !== this.profile) throw new Error('连接已更改')
     if (!action && (!Array.isArray(result?.materials) || !Array.isArray(result?.focuses)
       || !result.materials.every(m => typeof m?.id === 'string' && typeof m.name === 'string'
@@ -529,6 +534,12 @@ class DesktopAgent {
         && typeof f.next_step === 'string' && Number.isSafeInteger(f.version))))
       throw new Error('支援内容格式无效')
     if (action === 'read' && typeof result?.content !== 'string') throw new Error('资料格式无效')
+    if (action === 'annotations' && (!Array.isArray(result?.annotations) ||
+      !result.annotations.every(note => typeof note?.id === 'string' &&
+        typeof note.text === 'string' && typeof note.quote === 'string' &&
+        Number.isSafeInteger(note.version) && Number.isSafeInteger(note.material_version) &&
+        Number.isFinite(Date.parse(note.updated_at)))))
+      throw new Error('批注格式无效')
     return result
   }
 

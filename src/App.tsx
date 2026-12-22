@@ -24,7 +24,7 @@ import { VoiceInput } from '@/components/voice-input'
 import { Files } from '@/components/history-files'
 import { HistoryConnection } from '@/components/history-viewport'
 import { DraftAttachments } from '@/components/draft-attachments'
-import { maxAttachments } from '@/lib/chat-media'
+import { maxAttachments, type MaterialDraft } from '@/lib/chat-media'
 import { useChatAttachments } from '@/lib/use-chat-attachments'
 import { useAgent, type AgentState, type ChatMessage } from '@/lib/desktop'
 import './App.css'
@@ -41,14 +41,11 @@ const timestamp = dateFormatter({
   minute: '2-digit',
   hourCycle: 'h23',
 })
-const statuses = {
-  queued: '正在发送',
-  waiting: '等待回复',
+const messageErrors: Partial<Record<NonNullable<ChatMessage['status']>, string>> = {
   failed: '处理失败',
   interrupted: '处理已中断',
   missing: '原任务已失效',
   unsent: '发送未确认',
-  completed: '',
 }
 
 function Message({
@@ -61,6 +58,7 @@ function Message({
   retry: (id: string) => void
 }) {
   const user = message.role === 'user'
+  const errorLabel = message.status && messageErrors[message.status]
   return (
     <article
       className={'message ' + message.role}
@@ -88,12 +86,10 @@ function Message({
         ))}
         {message.text && <MarkdownBody text={message.text} />}
       </div>
-      {message.status && statuses[message.status] && (
+      {errorLabel && (
         <footer>
-          {translateKnown(statuses[message.status])} {message.error && translateKnown(message.error)}
-          {!message.answerTo && ['unsent', 'failed', 'interrupted', 'missing'].includes(
-            message.status,
-          ) && (
+          {translateKnown(errorLabel)} {message.error && translateKnown(message.error)}
+          {!message.answerTo && (
             <button onClick={() => retry(message.id)}>
               {message.status === 'unsent' ? t('重试发送') : t('重新提问')}
             </button>
@@ -112,14 +108,14 @@ function Chat({
   ref,
 }: {
   alert: NoticeAlert | null
-  ref: React.Ref<(text: string) => void>
+  ref: React.Ref<(entry: string | MaterialDraft) => void>
   agent: AgentState
   settings: () => void
   visible: boolean
 }) {
   const [draft, setDraft] = useState('')
   const activity = useTypingActivity()
-  const { attachments, readingFiles, uploading, addFiles, prepareMessage, removeAttachment, clearAttachments } = useChatAttachments()
+  const { attachments, readingFiles, uploading, addFiles, addMaterial, prepareMessage, removeAttachment, clearAttachments } = useChatAttachments()
   const [voiceBusy, setVoiceBusy] = useState(false)
   const [dragging, setDragging] = useState(false)
   const picker = useRef<HTMLInputElement>(null)
@@ -138,10 +134,20 @@ function Chat({
   const rows = conversationRows(agent.messages, feed.items)
   const hasMessages = rows.length > 0 || agent.hasEarlier
   const lastMessageId = agent.messages.at(-1)?.id
-  useImperativeHandle(ref, () => (text: string) => {
-    setDraft(old => old ? old + '\n\n' + text : text)
+  useImperativeHandle(ref, () => (entry: string | MaterialDraft) => {
+    if (typeof entry === 'string') {
+      setDraft(old => old ? old + '\n\n' + entry : entry)
+    } else {
+      if (sending || readingFiles) return setIssue(t('请等待附件处理完成后再试。'))
+      try {
+        addMaterial(entry)
+        setIssue('')
+      } catch (error) {
+        setIssue(error instanceof Error ? error.message : t('操作失败，请重试。'))
+      }
+    }
     requestAnimationFrame(() => input.current?.focus())
-  }, [])
+  }, [sending, readingFiles, addMaterial])
   const olderAnchor = useRef<{ height: number; position: number } | null>(null)
 
   useLayoutEffect(() => {
@@ -528,7 +534,7 @@ export default function App() {
   const profile = JSON.stringify([agent.url, agent.deviceId, agent.connectionRevision])
   const [alert, setAlert] = useState<(NoticeAlert & { profile: string }) | null>(null)
   const [unread, setUnread] = useState(false)
-  const bring = useRef<(text: string) => void>(null)
+  const bring = useRef<(entry: string | MaterialDraft) => void>(null)
   useEffect(() => window.purin?.onNotice?.(notice => {
     if (notice.url !== agent.url || notice.deviceId !== agent.deviceId) return
     if (notice.open) {
@@ -564,15 +570,15 @@ export default function App() {
           </div>
           <ForYou
             key={'support-' + profile + '-' + connectionVersion}
-            visible={page !== 'chat'}
-            archived={page === 'archive'}
+            page={page}
+            onNavigate={setPage}
             revision={agent.connectionRevision}
             connected={agent.configured}
             onUnread={setUnread}
             settings={showSettings}
-            bring={text => {
+            bring={entry => {
               setPage('chat')
-              bring.current?.(text)
+              bring.current?.(entry)
             }}
           />
         </main>

@@ -381,6 +381,11 @@
 }
 .draft-attachment { position: relative; display: flex; align-items: center; gap: 7px; max-width: min(220px, 100%); min-width: 0; align-self: flex-end; padding: 9px 31px 9px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
 .draft-attachment > svg { flex: none; color: var(--muted); }
+.draft-material { min-width: 0; display: grid; grid-template-columns: 30px minmax(0, 1fr); align-items: center; gap: 9px; }
+.draft-cover { display: grid; place-items: center; height: 39px; border-radius: 4px 7px 7px 4px; color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, var(--surface)); box-shadow: inset 3px 0 #7eaff52e; }
+.draft-material :is(strong, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.5; }
+.draft-material strong { color: var(--ink); font-size: 13px; font-weight: 600; }
+.draft-material small { color: var(--muted); font-size: 12px; }
 .draft-attachment span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; }
 .draft-attachment.with-thumbnail { flex-direction: column; align-items: flex-start; width: 112px; padding: 4px; }
 .draft-attachment.with-thumbnail span { max-width: 100%; padding: 0 3px; }

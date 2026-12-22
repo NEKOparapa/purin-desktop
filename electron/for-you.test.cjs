@@ -48,6 +48,32 @@ test('support and reminder actions use the bound device, version and allowed rou
   ])
 })
 
+test('material annotations use the active connection and reject malformed responses', async t => {
+  const agent = device()
+  const query = { id: 'mat_1', connectionRevision: 4, action: 'annotations' }
+  const change = { action: 'add', text: '补光', quote: '镜头', version: 1 }
+  const note = {
+    id: 'a'.repeat(32), text: change.text, quote: change.quote, version: 1,
+    material_version: 1, updated_at: '2026-01-01T08:00:00Z',
+  }
+  const methods = []
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(new URL(url).pathname, '/v1/for-you/materials/mat_1/annotations')
+    assert.equal(options.headers['X-Device-ID'], 'desk')
+    methods.push(options.method)
+    if (methods.length === 3) return Response.json({ annotations: [{}] })
+    if (options.method === 'GET') return Response.json({ annotations: [] })
+    assert.deepEqual(JSON.parse(options.body), { change })
+    return Response.json({ annotations: [note] })
+  })
+  assert.deepEqual(await agent.forYou(query), { annotations: [] })
+  assert.deepEqual(await agent.forYou({ ...query, change }), { annotations: [note] })
+  await assert.rejects(agent.forYou(query), /批注格式无效/)
+  await assert.rejects(agent.forYou({ ...query, id: '../bad' }))
+  await assert.rejects(agent.forYou({ ...query, change, connectionRevision: 3 }))
+  assert.deepEqual(methods, ['GET', 'POST', 'GET'])
+})
+
 test('a response from the previous connection cannot enter the new conversation', async t => {
   const agent = device()
   t.mock.method(globalThis, 'fetch', async () => {
