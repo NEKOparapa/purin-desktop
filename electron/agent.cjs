@@ -521,8 +521,6 @@ class DesktopAgent {
         path += '/materials/' + id + '/annotations'
       else if (['read', 'archive', 'restore'].includes(action))
         path += '/materials/' + id + '/' + action
-      else if (['pause', 'resume'].includes(action) && Number.isSafeInteger(version) && version >= 0)
-        path += '/focuses/' + id + '/' + version + '/' + action
       else throw new Error('无效的支援操作')
     }
     const body = action === 'chat-file' ? { version } : action === 'annotations'
@@ -530,11 +528,9 @@ class DesktopAgent {
       : action ? {} : undefined
     const result = await request(p, path, body, p.controller.signal)
     if (p !== this.profile) throw new Error('连接已更改')
-    if (!action && (!Array.isArray(result?.materials) || !Array.isArray(result?.focuses)
+    if (!action && (!Array.isArray(result?.materials)
       || !result.materials.every(m => typeof m?.id === 'string' && typeof m.name === 'string'
-        && typeof m.summary === 'string' && Number.isFinite(Date.parse(m.created_at)))
-      || !result.focuses.every(f => typeof f?.id === 'string' && typeof f.goal === 'string'
-        && typeof f.next_step === 'string' && Number.isSafeInteger(f.version))))
+        && typeof m.summary === 'string' && Number.isFinite(Date.parse(m.created_at)))))
       throw new Error('支援内容格式无效')
     if (action === 'read' && typeof result?.content !== 'string') throw new Error('资料格式无效')
     if (action === 'read' && result.attachments !== undefined &&

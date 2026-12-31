@@ -53,15 +53,7 @@ export interface Material {
   read: boolean
   archived: boolean
 }
-export interface Focus {
-  id: string
-  goal: string
-  next_step: string
-  status: 'active' | 'paused'
-  standalone?: boolean
-  version: number
-}
-export interface ForYouData { materials: Material[]; focuses: Focus[]; enabled: boolean }
+export interface ForYouData { materials: Material[] }
 type SupportRequest = { connectionRevision?: number }
 export interface MaterialAnnotation {
   id: string
@@ -379,7 +371,7 @@ declare global {
       forYou(options: SupportRequest & {id: string; action: 'chat-file'; version: number}): Promise<ChatFileRef>
       materialDownload(options: {id: string; file: MaterialFile; action: 'start' | 'pause' | 'status'; revision?: number}): Promise<DownloadProgress>
       forYou(options: SupportRequest & {id: string; action: 'annotations'; change?: AnnotationChange}): Promise<{annotations: MaterialAnnotation[]}>
-      forYou(options: SupportRequest & {id: string; action: 'archive' | 'restore' | 'pause' | 'resume'; version?: number}): Promise<unknown>
+      forYou(options: SupportRequest & {id: string; action: 'archive' | 'restore'}): Promise<unknown>
       forYou(options: SupportRequest): Promise<ForYouData>
       answerQuestion(payload: {
         id: string

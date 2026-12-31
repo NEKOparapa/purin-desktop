@@ -25,17 +25,19 @@ test('support and reminder actions use the bound device, version and allowed rou
     assert.equal(options.headers.Authorization, 'Bearer test')
     const path = new URL(url).pathname
     paths.push(options.method + ' ' + path)
-    if (path === '/v1/for-you') return Response.json({ materials: [], focuses: [], enabled: true })
+    if (path === '/v1/for-you') return Response.json({ materials: [] })
     if (path.endsWith('/read')) return Response.json({ content: 'Quiz' })
     return Response.json(path.endsWith('/snooze10') ? notice : {})
   })
   const connectionRevision = 4
   const material = { connectionRevision, id: 'art_1' }
-  assert.equal((await agent.forYou({ connectionRevision })).enabled, true)
+  assert.deepEqual(await agent.forYou({ connectionRevision }), { materials: [] })
   assert.equal((await agent.forYou({ ...material, action: 'read' })).content, 'Quiz')
   await agent.forYou({ ...material, action: 'archive' })
   await agent.forYou({ ...material, action: 'restore' })
-  await agent.forYou({ connectionRevision, id: 'f', action: 'pause', version: 3 })
+  for (const action of ['pause', 'resume']) {
+    await assert.rejects(agent.forYou({ connectionRevision, id: 'f', action, version: 3 }))
+  }
   await agent.notificationAction({ connectionRevision, id: notice.id, action: 'snooze10' })
   await assert.rejects(agent.forYou({ ...material, action: 'read', id: '../x' }))
   await assert.rejects(agent.forYou({ ...material, action: 'pause' }))
@@ -44,7 +46,7 @@ test('support and reminder actions use the bound device, version and allowed rou
   assert.deepEqual(paths, [
     'GET /v1/for-you', 'POST /v1/for-you/materials/art_1/read',
     'POST /v1/for-you/materials/art_1/archive', 'POST /v1/for-you/materials/art_1/restore',
-    'POST /v1/for-you/focuses/f/3/pause', 'POST /v1/notifications/ntf_1/snooze10',
+    'POST /v1/notifications/ntf_1/snooze10',
   ])
 })
 

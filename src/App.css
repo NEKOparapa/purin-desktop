@@ -50,7 +50,6 @@
   font-size: 13px;
 }
 .page-actions .page-settings { width: 40px; }
-.page-actions .page-archive { min-width: 40px; }
 .support-unread {
   width: 6px; height: 6px;
   border-radius: 50%;
@@ -148,7 +147,7 @@
 @media (max-height: 520px) {
   .chat { --avatar-inset: 6px; --avatar-size: 32px; }
 }
-.chat::before, .workspace:has(.for-you)::before {
+.chat::before {
   content: '';
   position: absolute;
   inset: 0 0 auto;

@@ -1,16 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { postcardImage } from '@/lib/postcard'
+import { useMemo, useCallback, useEffect, useRef, useState } from 'react'
 import {
   Archive,
   ArchiveRestore,
-  BookOpen,
+  ArrowRight,
   ChevronLeft,
-  ChevronRight,
-  FileText,
   MessageCircle,
-  Pause,
-  Play,
   Search,
-  Target,
   X,
 } from 'lucide-react'
 import type { ForYouData, Material, MaterialFile } from '@/lib/desktop'
@@ -59,7 +55,8 @@ function Reader({
       ?.forYou({ connectionRevision: revision, id: item.id, action: 'read' })
       .then((result) => {
         if (!current) return
-        if (result.version && result.version !== item.version) throw new Error('material changed')
+        if (result.version && result.version !== item.version)
+          throw new Error('material changed')
         setFiles(result.attachments ?? [])
         setContent(result.content)
         markRead(item.id)
@@ -77,7 +74,9 @@ function Reader({
         <small>
           {item.name} · {stamp().format(Date.parse(item.created_at))}
         </small>
-        {(!markdown || !/^\s*#\s+\S/.test(content ?? '')) && <h2>{title(item)}</h2>}
+        {(!markdown || !/^\s*#\s+\S/.test(content ?? '')) && (
+          <h2>{title(item)}</h2>
+        )}
         {failed ? (
           <button
             onClick={() => {
@@ -102,10 +101,18 @@ function Reader({
         <button
           className="support-primary"
           disabled={content === undefined || busy}
-          onClick={() => content !== undefined && bring({
-            id: item.id, name: item.name, title: title(item), summary: item.summary, content,
-            version: item.version, count: files.length,
-          })}
+          onClick={() =>
+            content !== undefined &&
+            bring({
+              id: item.id,
+              name: item.name,
+              title: title(item),
+              summary: item.summary,
+              content,
+              version: item.version,
+              count: files.length,
+            })
+          }
         >
           <MessageCircle />
           {t('带到对话')}
@@ -125,7 +132,29 @@ function Reader({
   )
 }
 
-type View = 'all' | 'materials' | 'focuses'
+function MaterialCard({ item, open }: { item: Material; open: () => void }) {
+  const heading = title(item)
+  const image = useMemo(
+    () => postcardImage(item.id, heading, item.summary),
+    [item.id, heading, item.summary],
+  )
+  return (
+    <button className="material-card" onClick={open}>
+      <img className="postcard" loading="lazy" src={image} alt="" />
+      {!item.read && <span className="paper-unread">{t('未读')}</span>}
+      <span className="paper-copy">
+        <strong>{heading}</strong>
+        <span className="paper-summary">{item.summary}</span>
+        <span className="paper-meta">
+          <time dateTime={item.created_at}>
+            {stamp().format(Date.parse(item.created_at))}
+          </time>
+          <ArrowRight aria-hidden="true" />
+        </span>
+      </span>
+    </button>
+  )
+}
 
 export function ForYou({
   page,
@@ -141,26 +170,19 @@ export function ForYou({
   connected: boolean
   revision?: number
   onUnread: (unread: boolean) => void
-  bring: (entry: string | MaterialDraft) => void
+  bring: (entry: MaterialDraft) => void
   settings: () => void
 }) {
   const visible = page !== 'chat'
   const archived = page === 'archive'
   const [data, setData] = useState<ForYouData>()
   const [selected, setSelected] = useState<string>()
-  const [view, setView] = useState<View>('all')
-  const [search, setSearch] = useState<{ archived: boolean; text: string }>()
+  const [search, setSearch] = useState('')
+  const backButton = useRef<HTMLButtonElement>(null)
   const searchInput = useRef<HTMLInputElement>(null)
-  const searchButton = useRef<HTMLButtonElement>(null)
-  const searching = search?.archived === archived
-  useEffect(() => {
-    if (visible && searching) searchInput.current?.focus()
-  }, [visible, searching])
+  const openedFrom = useRef<HTMLElement | null>(null)
   const [error, setError] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [narrow, setNarrow] = useState(
-    () => matchMedia('(max-width: 694px)').matches,
-  )
   const generation = useRef(0)
   const refresh = useCallback(async () => {
     const ticket = ++generation.current
@@ -175,12 +197,6 @@ export function ForYou({
       if (ticket === generation.current) setError(true)
     }
   }, [connected, revision])
-  useEffect(() => {
-    const media = matchMedia('(max-width: 694px)')
-    const changed = () => setNarrow(media.matches)
-    media.addEventListener('change', changed)
-    return () => media.removeEventListener('change', changed)
-  }, [])
   useEffect(() => {
     const first = window.setTimeout(refresh, 0)
     const interval = setInterval(refresh, visible ? 15000 : 60000)
@@ -208,53 +224,62 @@ export function ForYou({
   }, [])
   if (!visible) return null
 
-  const materials =
-    data?.materials.filter((item) => item.archived === archived) ?? []
-  const work = archived ? [] : (data?.focuses ?? [])
-  const query = searching ? search.text.trim().toLowerCase() : ''
-  const matches = (...fields: string[]) =>
-    !query || fields.some((text) => text.toLowerCase().includes(query))
-  const allPapers = !archived && view === 'focuses' ? [] : materials
-  const allFocuses = view === 'materials' ? [] : work
-  const papers = [...allPapers.entries()].filter(([, item]) =>
-    matches(item.name, item.summary),
+  const materials = data?.materials ?? []
+  const current = materials.find(
+    (item) => item.archived === archived && item.id === selected,
   )
-  const focuses = [...allFocuses.entries()].filter(([, item]) =>
-    matches(item.goal, item.next_step),
+  const query = search.trim().toLowerCase()
+  const papers = materials.filter(
+    (item) =>
+      item.archived === archived &&
+      (item.name.toLowerCase().includes(query) ||
+        item.summary.toLowerCase().includes(query)),
   )
-  const firstMatch = papers[0]?.[1] ?? focuses[0]?.[1]
-  // Filter the list independently so typing doesn't interrupt reading or mark matches read.
-  const current =
-    allPapers.find((item) => item.id === selected) ??
-    allFocuses.find((item) => item.id === selected) ??
-    (narrow ? undefined : (allPapers[0] ?? allFocuses[0]))
-  const tabs = [
-    ['all', t('为你'), 0],
-    ['materials', t('资料'), materials.length],
-    ['focuses', t('跟进'), work.length],
-  ] as const
-  const prompt = archived
-    ? t('搜索归档资料')
-    : view === 'materials'
-      ? t('搜索资料')
-      : view === 'focuses'
-        ? t('搜索跟进事项')
-        : t('搜索资料和跟进事项')
-  function endSearch() {
-    setSearch(undefined)
-    requestAnimationFrame(() => searchButton.current?.focus())
+  const prompt = archived ? t('搜索归档资料') : t('搜索资料')
+  const backLabel = current
+    ? t('返回列表')
+    : archived
+      ? t('返回为你')
+      : t('返回对话')
+  const blank = query
+    ? t('没有匹配的内容')
+    : archived
+      ? t('还没有归档的资料。')
+      : t('准备好的资料会出现在这里。')
+
+  function open(id: string) {
+    openedFrom.current = document.activeElement as HTMLElement | null
+    setSelected(id)
+    requestAnimationFrame(() =>
+      backButton.current?.focus({ preventScroll: true }),
+    )
   }
-  async function change(action: 'archive' | 'restore' | 'pause' | 'resume') {
+
+  function back() {
+    if (current) {
+      setSelected(undefined)
+      requestAnimationFrame(() => {
+        const target = openedFrom.current?.isConnected
+          ? openedFrom.current
+          : searchInput.current
+        target?.focus({ preventScroll: true })
+      })
+    } else {
+      setSearch('')
+      onNavigate(archived ? 'for-you' : 'chat')
+    }
+  }
+
+  async function toggleArchive() {
     if (!current || busy || !window.purin) return
     setBusy(true)
     try {
       await window.purin.forYou({
         connectionRevision: revision,
-        action,
+        action: archived ? 'restore' : 'archive',
         id: current.id,
-        version: 'name' in current ? undefined : current.version,
       })
-      if ('name' in current) setSelected(undefined)
+      setSelected(undefined)
       await refresh()
     } catch {
       await refresh()
@@ -263,49 +288,44 @@ export function ForYou({
       setBusy(false)
     }
   }
-  const blank = query
-    ? t('没有匹配的内容')
-    : archived
-      ? t('还没有归档的资料。')
-      : view === 'focuses'
-        ? t('暂时没有跟进中的事项。')
-        : view === 'all'
-          ? t('资料和跟进事项会出现在这里。')
-          : t('准备好的资料会出现在这里。')
-  const detail = narrow && !!current
-  const backLabel = detail ? t('返回列表') : archived ? t('返回为你') : t('返回对话')
-  function back() {
-    if (detail) setSelected(undefined)
-    else onNavigate(archived ? 'for-you' : 'chat')
-  }
-  const content = (
-    <section className="for-you" aria-label={t('为你')} data-detail={detail}>
-      <div className="support-list">
-        <header className="support-bar">
-          {searching ? (
-            <>
+
+  return (
+    <section className="for-you" aria-label={t('为你')} data-detail={!!current}>
+      <nav className="support-bar" aria-label={t('页面导航')}>
+        <button
+          ref={backButton}
+          type="button"
+          aria-label={backLabel}
+          title={backLabel}
+          onClick={back}
+        >
+          <ChevronLeft aria-hidden="true" />
+          {current && backLabel}
+        </button>
+        {!current && (
+          <>
+            <h1>{archived ? t('已归档') : t('为你')}</h1>
+            {connected && data && (
               <div className="support-search">
                 <Search aria-hidden="true" />
                 <input
                   ref={searchInput}
                   aria-label={prompt}
                   placeholder={prompt}
-                  value={search.text}
-                  onChange={(event) =>
-                    setSearch({ archived, text: event.target.value })
-                  }
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
                   onKeyDown={(event) => {
                     if (event.nativeEvent.isComposing) return
-                    if (event.key === 'Escape') endSearch()
-                    if (event.key === 'Enter' && firstMatch)
-                      setSelected(firstMatch.id)
+                    if (event.key === 'Escape') setSearch('')
+                    if (event.key === 'Enter' && papers.length)
+                      open(papers[0].id)
                   }}
                 />
-                {search.text && (
+                {search && (
                   <button
                     aria-label={t('清除搜索')}
                     onClick={() => {
-                      setSearch({ archived, text: '' })
+                      setSearch('')
                       searchInput.current?.focus()
                     }}
                   >
@@ -313,196 +333,66 @@ export function ForYou({
                   </button>
                 )}
               </div>
-              <button className="cancel-search" onClick={endSearch}>
-                {t('取消')}
+            )}
+            {!archived && (
+              <button
+                className="open-archive"
+                aria-label={t('归档')}
+                title={t('归档')}
+                onClick={() => {
+                  setSearch('')
+                  onNavigate('archive')
+                }}
+              >
+                <Archive aria-hidden="true" />
+                <span>{t('归档')}</span>
               </button>
-            </>
+            )}
+          </>
+        )}
+      </nav>
+      {error && data && (
+        <button onClick={refresh}>{t('操作失败，点击刷新')}</button>
+      )}
+      <div className="support-results" key={page} hidden={!!current}>
+        {!connected ? (
+          <button onClick={settings}>{t('请先连接设备')}</button>
+        ) : !data ? (
+          error ? (
+            <button onClick={refresh}>{t('读取失败，点击重试')}</button>
           ) : (
-            <>
-              {archived || !data || !connected ? (
-                <h1>{archived ? t('已归档') : t('为你')}</h1>
-              ) : (
-                <div
-                  className="support-tabs"
-                  role="group"
-                  aria-label={t('筛选内容')}
-                >
-                  {tabs.map(([id, label, count]) => (
-                    <button
-                      key={id}
-                      type="button"
-                      aria-pressed={view === id}
-                      onClick={() => {
-                        setView(id)
-                        setSelected(undefined)
-                      }}
-                    >
-                      {label}
-                      {count > 0 && <span>{count}</span>}
-                    </button>
-                  ))}
-                </div>
-              )}
-              {connected && data && (
-                <button
-                  ref={searchButton}
-                  className="open-search"
-                  title={prompt}
-                  aria-label={prompt}
-                  onClick={() => setSearch({ archived, text: '' })}
-                >
-                  <Search />
-                </button>
-              )}
-            </>
-          )}
-        </header>
-        <div className="support-results" key={archived ? 'archive' : view}>
-          {!connected ? (
-            <button onClick={settings}>{t('请先连接设备')}</button>
-          ) : !data ? (
-            error ? (
-              <button onClick={refresh}>{t('读取失败，点击重试')}</button>
-            ) : (
-              <p>{t('正在读取…')}</p>
-            )
-          ) : (
-            <>
-              {error && (
-                <button onClick={refresh}>{t('操作失败，点击刷新')}</button>
-              )}
-              {!firstMatch && <p role="status">{blank}</p>}
-              {papers.map(([i, item]) => (
-                <button
-                  key={item.id}
-                  className="support-row paper"
-                  data-alternate={i % 2 === 1}
-                  aria-pressed={current?.id === item.id}
-                  onClick={() => setSelected(item.id)}
-                >
-                  <span className="cover">
-                    {i % 2 ? <BookOpen /> : <FileText />}
-                  </span>
-                  <span className="support-copy">
-                    <b>{title(item)}</b>
-                    <span>{item.summary}</span>
-                    <small>
-                      {stamp().format(Date.parse(item.created_at))}
-                      {!item.read && <i aria-label={t('未查看')} />}
-                    </small>
-                  </span>
-                  <ChevronRight />
-                </button>
-              ))}
-              {focuses.length > 0 && (
-                <>
-                  {view === 'all' && <h3>{t('正在跟进')}</h3>}
-                  {focuses.map(([i, item]) => (
-                    <button
-                      key={item.id}
-                      className="support-row focus-row"
-                      data-alternate={i % 2 === 1}
-                      aria-pressed={current?.id === item.id}
-                      onClick={() => setSelected(item.id)}
-                    >
-                      <span className="cover">
-                        <Target />
-                      </span>
-                      <span className="support-copy">
-                        <b>{item.goal}</b>
-                        <span>
-                          {item.status === 'paused' ||
-                          (!item.standalone && !data.enabled)
-                            ? t('已暂停')
-                            : item.next_step}
-                        </span>
-                      </span>
-                      <ChevronRight />
-                    </button>
-                  ))}
-                </>
-              )}
-            </>
-          )}
-        </div>
+            <p>{t('正在读取…')}</p>
+          )
+        ) : !papers.length ? (
+          <p role="status">{blank}</p>
+        ) : (
+          <div className="paper-grid">
+            {papers.map((item) => (
+              <MaterialCard
+                key={item.id}
+                item={item}
+                open={() => open(item.id)}
+              />
+            ))}
+          </div>
+        )}
       </div>
       {current && (
         <div className="support-reader" key={current.id}>
-          {error && (
-            <button onClick={refresh}>{t('操作失败，点击刷新')}</button>
-          )}
-          {'name' in current ? (
-            <Reader
-              key={current.version}
-              item={current}
-              revision={revision}
-              markRead={markRead}
-              bring={bring}
-              busy={busy}
-              archive={() => change(archived ? 'restore' : 'archive')}
-            />
-          ) : (
-            <>
-              <article>
-                <small>
-                  {current.status === 'paused' ||
-                  (!current.standalone && !data?.enabled)
-                    ? t('已暂停')
-                    : t('正在跟进')}
-                </small>
-                <h2>{current.goal}</h2>
-                <h3>{t('下一步')}</h3>
-                <MarkdownBody text={current.next_step} />
-              </article>
-              <footer>
-                <button
-                  className="support-primary"
-                  onClick={() => bring(current.goal + '\n' + current.next_step)}
-                >
-                  <MessageCircle />
-                  {t('带到对话')}
-                </button>
-                <button
-                  disabled={busy || (!current.standalone && !data?.enabled)}
-                  onClick={() =>
-                    change(current.status === 'paused' ? 'resume' : 'pause')
-                  }
-                >
-                  {current.status === 'paused' ? <Play /> : <Pause />}
-                  {current.status === 'paused' ? t('恢复跟进') : t('暂停跟进')}
-                </button>
-              </footer>
-            </>
-          )}
+          <Reader
+            key={current.version}
+            item={current}
+            revision={revision}
+            markRead={markRead}
+            bring={(entry) => {
+              setSelected(undefined)
+              bring(entry)
+            }}
+            busy={busy}
+            archive={toggleArchive}
+          />
         </div>
       )}
     </section>
-  )
-  return (
-    <>
-      <nav className="page-actions" aria-label={t('页面导航')}>
-        <button
-          type="button"
-          className="page-switch"
-          aria-label={backLabel}
-          title={backLabel}
-          onClick={back}
-        >
-          <ChevronLeft size={20} aria-hidden="true" />
-        </button>
-        {!archived && !detail && (
-          <button
-            type="button"
-            className="page-archive"
-            aria-label={t('归档')}
-            title={t('归档')}
-            onClick={() => onNavigate('archive')}
-          >
-            <Archive size={18} aria-hidden="true" />
-          </button>
-        )}
-      </nav>
-      {content}
-    </>
   )
 }

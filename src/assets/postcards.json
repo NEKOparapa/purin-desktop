@@ -1,0 +1,692 @@
+{
+  "palettes": {
+    "lagoon": {"base":"#c5e6e8","wash":"#a3d7d9","tint":"#65b4ba","accent":"#287a86","ink":"#264758","hot":"#e9603e","sun":"#f8c349"},
+    "mint": {"base":"#d2ebd9","wash":"#b1ddc4","tint":"#7bbfa1","accent":"#3b8d72","ink":"#214f4d","hot":"#eb6447","sun":"#f6bf4e"},
+    "pool": {"base":"#d5e5fa","wash":"#b9d5f6","tint":"#84b5e5","accent":"#467dba","ink":"#294764","hot":"#f56e51","sun":"#ffca53"},
+    "sky": {"base":"#afdaf7","wash":"#92c9f1","tint":"#62a6d9","accent":"#30769f","ink":"#254265","hot":"#f36546","sun":"#ffcc52"},
+    "honey": {"base":"#ffebbb","wash":"#ffda92","tint":"#f9be5e","accent":"#cd763b","ink":"#66372e","hot":"#e45134","sun":"#ffc23a"},
+    "butter": {"base":"#fff1cf","wash":"#fada9f","tint":"#efb966","accent":"#c58249","ink":"#614336","hot":"#df5141","sun":"#feb847"},
+    "apricot": {"base":"#ffdac0","wash":"#fbc29f","tint":"#ef9b74","accent":"#b85e48","ink":"#663c37","hot":"#df4e37","sun":"#ffbc49"},
+    "blush": {"base":"#ffdadb","wash":"#f5b8bb","tint":"#ea949d","accent":"#be566a","ink":"#633d50","hot":"#e94456","sun":"#ffb44b"},
+    "rose": {"base":"#f4d2e3","wash":"#eeb5d1","tint":"#dc90b0","accent":"#b55c8c","ink":"#613955","hot":"#de4a57","sun":"#ffba60"},
+    "lilac": {"base":"#e0dafa","wash":"#c9bdf0","tint":"#a498da","accent":"#7560b8","ink":"#423968","hot":"#e96656","sun":"#ffc760"},
+    "clover": {"base":"#e1ebc8","wash":"#c3dfaa","tint":"#96c184","accent":"#548e67","ink":"#2d5443","hot":"#ee6044","sun":"#f7bd46"},
+    "greenTea": {"base":"#d6e5b9","wash":"#bbd898","tint":"#96b975","accent":"#5d8a54","ink":"#2b5142","hot":"#ef684a","sun":"#fac84f"},
+    "indigo": {"base":"#303968","wash":"#414780","tint":"#6163a0","accent":"#8b91c6","ink":"#202c54","hot":"#ef8a81","sun":"#ffda83"},
+    "dusk": {"base":"#51497f","wash":"#645b96","tint":"#8883b9","accent":"#b4abd6","ink":"#353260","hot":"#f6928d","sun":"#ffdc99"},
+    "midnight": {"base":"#223d61","wash":"#2c5275","tint":"#4c7596","accent":"#739bbb","ink":"#18324d","hot":"#ec9674","sun":"#f7cd78"}
+  },
+  "topics": [
+    {
+      "id": "photo",
+      "words": ["相机","摄影","相册","照片","镜头","快门","拍照","拍摄","胶片","picture","photo","camera","portrait","胶卷","film","拍立得"],
+      "palettes": ["blush","apricot","honey","lilac"],
+      "backgrounds": ["grid","ribbons","stamp","cutouts"],
+      "hero": ["camera","photo"],
+      "left": ["photo","film","camera"],
+      "right": ["film","photo","petal"],
+      "small": ["heart","postmark","spark"],
+      "edge": ["poppy","sprig","film"],
+      "marks": ["spark","diamond","dots","seeds"],
+      "subjects": [{"motif":"camera","words":["相册","快门","镜头","相机","camera"]},{"motif":"film","words":["胶片","胶卷","film"]},{"motif":"photo","words":["拍立得","照片","picture"]}]
+    },
+    {
+      "id": "night",
+      "words": ["睡前","睡觉","休息","失眠","放松","睡眠","晚安","夜晚","星空","月亮","做梦","梦境","星星","冥想","放空","sleep","dream","rest","night","moon","star","行星","宇宙","早起","作息","闹钟"],
+      "palettes": ["indigo","midnight","dusk"],
+      "backgrounds": ["sleep","orbit","sleep"],
+      "hero": ["moon","planet","moon"],
+      "left": ["cloud","star"],
+      "right": ["planet","moon","star"],
+      "small": ["star","spark","cloud"],
+      "edge": ["cloud"],
+      "marks": ["spark","star","diamond"],
+      "subjects": [{"motif":"planet","words":["行星","星空","宇宙"]},{"motif":"moon","words":["月亮","晚安"]},{"motif":"alarm","words":["早起","作息","闹钟"]}]
+    },
+    {
+      "id": "music",
+      "words": ["音乐","唱片","黑胶","演奏","歌单","听歌","旋律","乐器","播客","曲子","演唱会","音响","耳机","吉他","钢琴","music","album","playlist","vinyl","concert","jazz","podcast","磁带","混音","tape"],
+      "palettes": ["lilac","rose","lagoon","apricot"],
+      "backgrounds": ["orbit","ribbons","grid","cutouts"],
+      "hero": ["record","tape","headphones"],
+      "left": ["tape","music","record"],
+      "right": ["music","tape","record"],
+      "small": ["heart","music","spark"],
+      "edge": ["star","dots","petal"],
+      "marks": ["spark","dash","dots","star"],
+      "subjects": [{"motif":"headphones","words":["耳机","播客","podcast"]},{"motif":"record","words":["黑胶","唱片","vinyl"]},{"motif":"tape","words":["磁带","混音","tape"]}]
+    },
+    {
+      "id": "picnic",
+      "words": ["野餐","露营","picnic","camping"],
+      "palettes": ["clover","greenTea","honey","mint"],
+      "backgrounds": ["gingham","waveside","cutouts"],
+      "hero": ["basket"],
+      "left": ["lemon","toast","tomato"],
+      "right": ["petal","cup","toast"],
+      "small": ["poppy","sprig","heart"],
+      "edge": ["sprig","vine","leaf"],
+      "marks": ["spark","petal","seeds","dots"],
+      "subjects": [{"motif":"basket","words":["野餐","picnic"]},{"motif":"pack","words":["露营","camping"]}]
+    },
+    {
+      "id": "drink",
+      "words": ["咖啡","茶点","午茶","茶饮","蔬果汁","柠檬茶","奶茶","拿铁","可可","喝茶","coffee","drinks","latte","tea","红茶","绿茶","茶壶"],
+      "palettes": ["butter","apricot","mint","rose"],
+      "backgrounds": ["gingham","cutouts","ribbons","grid"],
+      "hero": ["cup","kettle"],
+      "left": ["lemon","toast","book"],
+      "right": ["poppy","vine","lemon"],
+      "small": ["heart","leaf"],
+      "edge": ["sprig","petal"],
+      "marks": ["spark","heart","seeds","dots"],
+      "subjects": [{"motif":"kettle","words":["红茶","绿茶","茶壶","喝茶"]},{"motif":"cup","words":["咖啡","拿铁","coffee","latte"]}]
+    },
+    {
+      "id": "kitchen",
+      "words": ["食谱","菜谱","一锅","小锅","火锅","家常菜","早餐","早饭","午饭","午餐","晚餐","晚饭","三餐","厨房","番茄","沙拉","做饭","吃饭","吃点","汤面","烘焙","蛋糕","一餐","蘑菇","炖汤","煮","饺子","粥","三明治","土豆","面包","recipe","meal","cooking","dinner","lunch","breakfast","brunch","bake","soup","kitchen","锅","炖","吐司","toast","拉面","面条","米饭","noodles"],
+      "palettes": ["honey","apricot","butter","mint"],
+      "backgrounds": ["gingham","grid","confetti","cutouts"],
+      "hero": ["pot","toast","bowl"],
+      "left": ["tomato","mushroom","lemon"],
+      "right": ["mushroom","sprig","tomato","cup"],
+      "small": ["sprig","lemon","petal"],
+      "edge": ["leaf","vine","sprig"],
+      "marks": ["seeds","spark","heart","dots"],
+      "subjects": [{"motif":"pot","words":["锅","炖","煮"]},{"motif":"toast","words":["吐司","面包","三明治","toast"]},{"motif":"bowl","words":["拉面","汤面","面条","米饭","沙拉","粥","noodles"]}]
+    },
+    {
+      "id": "garden",
+      "words": ["植物","园艺","阳台","花园","绿植","种花","浇水","盆栽","薄荷","香草","养花","多肉","plant","garden","flower","herb","花束","鲜花"],
+      "palettes": ["clover","mint","greenTea","butter"],
+      "backgrounds": ["grid","cutouts","confetti","waveside"],
+      "hero": ["plant","vine"],
+      "left": ["vine","poppy","sprig"],
+      "right": ["sprig","petal","plant"],
+      "small": ["leaf","petal"],
+      "edge": ["vine","sprig"],
+      "marks": ["spark","petal","seeds","dots"],
+      "subjects": [{"motif":"plant","words":["盆栽","绿植","薄荷","多肉"]},{"motif":"vine","words":["花束","鲜花"]}]
+    },
+    {
+      "id": "books",
+      "words": ["阅读","读书","书单","图书","小说","读完","读后","书店","自习","学习","诗集","书签","读物","书摘","book","reading","study","novel","笔记","日记","手帐","journal"],
+      "palettes": ["butter","lilac","lagoon","clover"],
+      "backgrounds": ["grid","ribbons","stamp","gingham"],
+      "hero": ["book","journal"],
+      "left": ["cup","photo","pencil"],
+      "right": ["pencil","vine","cup"],
+      "small": ["sprig","star"],
+      "edge": ["leaf","sprig"],
+      "marks": ["spark","diamond","dots","seeds"],
+      "subjects": [{"motif":"journal","words":["笔记","日记","手帐","journal"]},{"motif":"book","words":["书单","读书","小说"]}]
+    },
+    {
+      "id": "journey",
+      "words": ["旅行","旅途","出发","行李","海边","海岛","远行","度假","出游","旅游","酒店","航班","车票","攻略","打包","游记","travel","trip","flight","holiday","suitcase","beach","journey","帆船","海上","飞机","行李箱"],
+      "palettes": ["sky","pool","lagoon","butter"],
+      "backgrounds": ["waveside","stamp","route","stream"],
+      "hero": ["case","sail","pack","plane"],
+      "left": ["ticket","photo","plane"],
+      "right": ["plane","compass","ticket"],
+      "small": ["postmark","star"],
+      "edge": ["sprig","photo","ticket"],
+      "marks": ["spark","dash","dots","diamond"],
+      "subjects": [{"motif":"sail","words":["海岛","帆船","海上"]},{"motif":"plane","words":["航班","飞机","flight"]},{"motif":"case","words":["行李","行李箱","suitcase"]}]
+    },
+    {
+      "id": "walk",
+      "words": ["散步","骑行","跑步","湖边","公园","散心","山路","慢慢走","步道","逛","徒步","路线","爬山","骑车","漫步","citywalk","stroll","walk","hike","cycling","run","trail","map","雨后","下雨","雨天","雨中","自行车","bike","背包","hiking","河畔","地图","走一走","慢跑"],
+      "palettes": ["lagoon","mint","pool","clover","butter","sky","apricot"],
+      "backgrounds": ["route","stream","ribbons","waveside","grid","cutouts","route"],
+      "hero": ["map","compass","shoe","pack","map"],
+      "left": ["compass","sprig","plane","photo","vine","petal"],
+      "right": ["plane","leaf","compass","map","vine"],
+      "small": ["postmark","vine"],
+      "edge": ["sprig","leaf"],
+      "marks": ["spark","dash","dots","seeds"],
+      "subjects": [{"motif":"umbrella","words":["雨后","下雨","雨天","雨中"]},{"motif":"bike","words":["骑行","自行车","骑车","cycling","bike"]},{"motif":"pack","words":["背包","徒步","爬山","hike","hiking"]},{"motif":"sail","words":["湖边","河畔"]},{"motif":"map","words":["路线","地图","map"]},{"motif":"shoe","words":["跑步","走一走","慢跑","run"]}]
+    },
+    {
+      "id": "feelings",
+      "words": ["给你","一封信","心情","烦恼","焦虑","低落","难过","情绪","关系","朋友","陪伴","拥抱","自己","心事","安慰","压力","想念","想你","温柔","日记","约会","生日","纪念日","礼物","祝福","letter","mood","friend","feel","love","birthday","gift","明信片"],
+      "palettes": ["blush","rose","apricot","lilac"],
+      "backgrounds": ["cutouts","stamp","confetti","ribbons"],
+      "hero": ["letter","cat"],
+      "left": ["vine","cup","heart"],
+      "right": ["heart","photo","vine"],
+      "small": ["postmark","petal"],
+      "edge": ["sprig","petal"],
+      "marks": ["spark","heart","dots","diamond"],
+      "subjects": [{"motif":"gift","words":["生日","礼物","纪念日","birthday","gift"]},{"motif":"letter","words":["一封信","明信片","letter"]}]
+    },
+    {
+      "id": "everyday",
+      "words": [],
+      "palettes": ["lagoon","apricot","pool","honey","lilac","mint","rose","clover","butter"],
+      "backgrounds": ["cutouts","confetti","grid","stamp","ribbons","waves"],
+      "hero": ["book","letter","plant","cat","cup","photo","journal"],
+      "left": ["pencil","sprig","photo","postmark","heart"],
+      "right": ["petal","vine","cup","leaf","pencil"],
+      "small": ["heart","spark","leaf"],
+      "edge": ["poppy","sprig","petal"],
+      "marks": ["spark","dots","seeds","heart"],
+      "subjects": []
+    }
+  ],
+  "layouts": [
+    {"hero":[203,60,1.06,0],"left":[83,73,0.64,-16],"right":[326,51,0.7,17],"edge":[391,114,0.65,-26],"small":[10,100,0.61,35]},
+    {"hero":[257,59,1.04,6],"left":[144,64,0.82,-14],"right":[360,85,0.5,26],"small":[56,90,0.52,-18],"edge":[380,0,0.55,15]},
+    {"hero":[141,63,1.04,-8],"left":[32,79,0.6,-25],"right":[257,56,0.76,11],"small":[341,77,0.53,2],"edge":[389,12,0.66,27]},
+    {"hero":[207,61,1.12,-5],"left":[89,68,0.77,12],"right":[308,75,0.72,-7],"small":[354,16,0.49,16],"edge":[6,123,0.8,-23]},
+    {"hero":[221,61,0.99,9],"left":[99,63,0.88,-16],"right":[329,50,0.89,13],"small":[28,120,0.8,34],"edge":[403,109,0.8,22]}
+  ],
+  "drawings": {
+    "gingham": [
+      {"color":"wash","width":9,"path":"M-245 -100v200M-223 -100v200M-201 -100v200M-179 -100v200M-157 -100v200M-135 -100v200M-113 -100v200M-91 -100v200M-69 -100v200M-47 -100v200M-25 -100v200M-3 -100v200M19 -100v200M41 -100v200M63 -100v200M85 -100v200M107 -100v200M129 -100v200M151 -100v200M173 -100v200M195 -100v200M217 -100v200M239 -100v200M-260 -95h520M-260 -73h520M-260 -51h520M-260 -29h520M-260 -7h520M-260 15h520M-260 37h520M-260 59h520M-260 81h520M-260 103h520"},
+      {"color":"tint","width":4,"path":"M-245 -95h.1M-245 -73h.1M-245 -51h.1M-245 -29h.1M-245 -7h.1M-245 15h.1M-245 37h.1M-245 59h.1M-245 81h.1M-245 103h.1M-223 -95h.1M-223 -73h.1M-223 -51h.1M-223 -29h.1M-223 -7h.1M-223 15h.1M-223 37h.1M-223 59h.1M-223 81h.1M-223 103h.1M-201 -95h.1M-201 -73h.1M-201 -51h.1M-201 -29h.1M-201 -7h.1M-201 15h.1M-201 37h.1M-201 59h.1M-201 81h.1M-201 103h.1M-179 -95h.1M-179 -73h.1M-179 -51h.1M-179 -29h.1M-179 -7h.1M-179 15h.1M-179 37h.1M-179 59h.1M-179 81h.1M-179 103h.1M-157 -95h.1M-157 -73h.1M-157 -51h.1M-157 -29h.1M-157 -7h.1M-157 15h.1M-157 37h.1M-157 59h.1M-157 81h.1M-157 103h.1M-135 -95h.1M-135 -73h.1M-135 -51h.1M-135 -29h.1M-135 -7h.1M-135 15h.1M-135 37h.1M-135 59h.1M-135 81h.1M-135 103h.1M-113 -95h.1M-113 -73h.1M-113 -51h.1M-113 -29h.1M-113 -7h.1M-113 15h.1M-113 37h.1M-113 59h.1M-113 81h.1M-113 103h.1M-91 -95h.1M-91 -73h.1M-91 -51h.1M-91 -29h.1M-91 -7h.1M-91 15h.1M-91 37h.1M-91 59h.1M-91 81h.1M-91 103h.1M-69 -95h.1M-69 -73h.1M-69 -51h.1M-69 -29h.1M-69 -7h.1M-69 15h.1M-69 37h.1M-69 59h.1M-69 81h.1M-69 103h.1M-47 -95h.1M-47 -73h.1M-47 -51h.1M-47 -29h.1M-47 -7h.1M-47 15h.1M-47 37h.1M-47 59h.1M-47 81h.1M-47 103h.1M-25 -95h.1M-25 -73h.1M-25 -51h.1M-25 -29h.1M-25 -7h.1M-25 15h.1M-25 37h.1M-25 59h.1M-25 81h.1M-25 103h.1M-3 -95h.1M-3 -73h.1M-3 -51h.1M-3 -29h.1M-3 -7h.1M-3 15h.1M-3 37h.1M-3 59h.1M-3 81h.1M-3 103h.1M19 -95h.1M19 -73h.1M19 -51h.1M19 -29h.1M19 -7h.1M19 15h.1M19 37h.1M19 59h.1M19 81h.1M19 103h.1M41 -95h.1M41 -73h.1M41 -51h.1M41 -29h.1M41 -7h.1M41 15h.1M41 37h.1M41 59h.1M41 81h.1M41 103h.1M63 -95h.1M63 -73h.1M63 -51h.1M63 -29h.1M63 -7h.1M63 15h.1M63 37h.1M63 59h.1M63 81h.1M63 103h.1M85 -95h.1M85 -73h.1M85 -51h.1M85 -29h.1M85 -7h.1M85 15h.1M85 37h.1M85 59h.1M85 81h.1M85 103h.1M107 -95h.1M107 -73h.1M107 -51h.1M107 -29h.1M107 -7h.1M107 15h.1M107 37h.1M107 59h.1M107 81h.1M107 103h.1M129 -95h.1M129 -73h.1M129 -51h.1M129 -29h.1M129 -7h.1M129 15h.1M129 37h.1M129 59h.1M129 81h.1M129 103h.1M151 -95h.1M151 -73h.1M151 -51h.1M151 -29h.1M151 -7h.1M151 15h.1M151 37h.1M151 59h.1M151 81h.1M151 103h.1M173 -95h.1M173 -73h.1M173 -51h.1M173 -29h.1M173 -7h.1M173 15h.1M173 37h.1M173 59h.1M173 81h.1M173 103h.1M195 -95h.1M195 -73h.1M195 -51h.1M195 -29h.1M195 -7h.1M195 15h.1M195 37h.1M195 59h.1M195 81h.1M195 103h.1M217 -95h.1M217 -73h.1M217 -51h.1M217 -29h.1M217 -7h.1M217 15h.1M217 37h.1M217 59h.1M217 81h.1M217 103h.1M239 -95h.1M239 -73h.1M239 -51h.1M239 -29h.1M239 -7h.1M239 15h.1M239 37h.1M239 59h.1M239 81h.1M239 103h.1"}
+    ],
+    "stream": [
+      {"color":"wash","path":"M-270 5Q-197 -75 -96 -20T85 -12T260 -60V135H-270Z"},
+      {"color":"tint","path":"M-270 46Q-196 -43 -105 7T88 10T260 -48V116H-270Z"},
+      {"color":"wash","path":"M-270 69Q-195 -6 -116 23T105 38T260 -9V120H-270Z"},
+      {"color":"#fff9e7","width":2,"path":"M-270 -2Q-197 -82 -96 -27T85 -19T260 -67"}
+    ],
+    "grid": [
+      {"color":"wash","width":1.6,"path":"M-240 -100v200M-223 -100v200M-206 -100v200M-189 -100v200M-172 -100v200M-155 -100v200M-138 -100v200M-121 -100v200M-104 -100v200M-87 -100v200M-70 -100v200M-53 -100v200M-36 -100v200M-19 -100v200M-2 -100v200M15 -100v200M32 -100v200M49 -100v200M66 -100v200M83 -100v200M100 -100v200M117 -100v200M134 -100v200M151 -100v200M168 -100v200M185 -100v200M202 -100v200M219 -100v200M236 -100v200M-250 -90h500M-250 -73h500M-250 -56h500M-250 -39h500M-250 -22h500M-250 -5h500M-250 12h500M-250 29h500M-250 46h500M-250 63h500M-250 80h500"},
+      {"color":"wash","path":"M-280 -100H-76L-124 -54 -143 -39 -170 -9 -214 26 -263 31ZM112 121L100 48 136 25 159 5 176 1 203 -29 260 -44V121Z"}
+    ],
+    "cutouts": [
+      {"color":"wash","path":"M-242 90V-106H-122Q-58 -72 -81 -32C-126 36 -51 37 -52 96ZM218 92H95Q47 23 106 8C164 -9 108 -50 87 -93H263Z"},
+      {"color":"tint","path":"M-267 76V-42Q-146 -56 -145 8Q-145 61 -75 73ZM110 -95H259V43Q172 45 167 -8Q162 -60 110 -95"}
+    ],
+    "ribbons": [
+      {"color":"wash","width":28,"path":"M-260 45C-130 90 -149 -96 -38 -27S104 73 139 17S219 -60 246 -20"},
+      {"color":"wash","width":12,"path":"M-246 -9C-166 20 -110 -54 -138 -106 M60 95Q143 86 180 45T264 18"},
+      {"color":"tint","width":3,"path":"M-260 45C-130 90 -149 -96 -38 -27S104 73 139 17S219 -60 246 -20"}
+    ],
+    "orbit": [
+      {"color":"wash","width":1.6,"path":"M-22 6a22 17.16 0 1 0 44 0a22 17.16 0 1 0 -44 0Z"},
+      {"color":"wash","width":1.6,"path":"M-31 6a31 24.18 0 1 0 62 0a31 24.18 0 1 0 -62 0Z"},
+      {"color":"wash","width":1.6,"path":"M-45 6a45 35.1 0 1 0 90 0a45 35.1 0 1 0 -90 0Z"},
+      {"color":"wash","width":1.6,"path":"M-78 6a78 60.84 0 1 0 156 0a78 60.84 0 1 0 -156 0Z"},
+      {"color":"wash","width":9,"path":"M-117 6a117 91.26 0 1 0 234 0a117 91.26 0 1 0 -234 0Z"},
+      {"color":"wash","width":1.6,"path":"M-154 6a154 120.12 0 1 0 308 0a154 120.12 0 1 0 -308 0Z"},
+      {"color":"wash","width":1.6,"path":"M-194 6a194 151.32 0 1 0 388 0a194 151.32 0 1 0 -388 0Z"},
+      {"color":"wash","width":1.6,"path":"M-206 6a206 160.68 0 1 0 412 0a206 160.68 0 1 0 -412 0Z"}
+    ],
+    "waves": [
+      {"color":"wash","width":9,"path":"M-260 -88q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0"},
+      {"color":"wash","width":3,"path":"M-260 -66q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0"},
+      {"color":"wash","width":9,"path":"M-260 -44q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0"},
+      {"color":"wash","width":3,"path":"M-260 -22q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0"},
+      {"color":"wash","width":9,"path":"M-260 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0"},
+      {"color":"wash","width":3,"path":"M-260 22q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0"},
+      {"color":"wash","width":9,"path":"M-260 44q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0"},
+      {"color":"wash","width":3,"path":"M-260 66q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0"},
+      {"color":"wash","width":9,"path":"M-260 88q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0"},
+      {"color":"wash","width":3,"path":"M-260 110q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0q10 -11 20 0t20 0"}
+    ],
+    "stamp": [
+      {"color":"wash","path":"M-230 -110H-174V110H-230ZM127 -110H260V110H127Z"},
+      {"color":"base","path":"M121 -92a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z"},
+      {"color":"base","path":"M121 -74a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z"},
+      {"color":"base","path":"M121 -56a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z"},
+      {"color":"base","path":"M121 -38a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z"},
+      {"color":"base","path":"M121 -20a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z"},
+      {"color":"base","path":"M121 -2a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z"},
+      {"color":"base","path":"M121 16a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z"},
+      {"color":"base","path":"M121 34a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z"},
+      {"color":"base","path":"M121 52a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z"},
+      {"color":"base","path":"M121 70a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z"},
+      {"color":"base","path":"M121 88a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z"},
+      {"color":"tint","width":2,"path":"M-151 -106V97M-146 -106V97"}
+    ],
+    "confetti": [
+      {"color":"wash","path":"M-229 -94H-43Q-131 -9 -224 -6ZM111 100Q100 -10 257 -19V120Z"},
+      {"color":"tint","width":1.5,"path":"M-230 -95l-2 1M-172 29l-1 2M-92 -28l0 3M10 -75l1 1M134 79l2 2M-177 52l-2 3M-9 35l-1 1M181 28l0 2M-64 31l1 3M170 44l2 1M-31 67l-2 2M-210 -91l-1 3M90 -48l0 1M-45 5l1 2M-158 68l2 3M208 -50l-2 1M139 33l-1 2M92 -65l0 3M67 38l1 1M64 -40l2 2M83 83l-2 3M124 25l-1 1M187 -23l0 2M-185 -61l1 3M-78 -89l2 1M51 84l-2 2M202 76l-1 3M-82 78l0 1M113 90l1 2M-127 -79l2 3M112 -47l-2 1M-84 -5l-1 2M199 47l0 3M47 -82l1 1M-83 -10l2 2M-191 72l-2 3M180 -27l-1 1M116 75l0 2M74 -4l1 3M54 -73l2 1M56 59l-2 2M80 10l-1 3M126 -29l0 1M194 -58l1 2M-173 -77l2 3M-61 -86l-2 1M73 -85l-1 2M-228 -74l0 3M-50 -53l1 1M150 -22l2 2M-85 19l-2 3M159 70l-1 1M-32 -60l0 2M-201 11l1 3M109 92l2 1M-16 -8l-2 2M-119 93l-1 3M-200 13l0 1M198 -57l1 2M161 74l2 3M146 24l-2 1M153 -16l-1 2M182 -46l0 3M-224 -66l1 1M-151 -76l2 2M-56 -76l-2 3M61 -66l-1 1M200 -46l0 2M-96 -16l1 3M87 24l2 1M-165 74l-2 2M62 -57l-1 3M-146 13l0 1M125 93l1 2M-39 -8l2 3M-181 92l-2 1M156 11l-1 2M58 -60l0 3M-18 70l1 1M-72 19l2 2M-104 -22l-2 3M-114 -53l-1 1M-102 -74l0 2M-68 -85l1 3M-12 -86l2 1M66 -77l-2 2M166 -58l-1 3M-169 -29l0 1M-25 10l1 2M141 59l2 3M-128 -73l-2 1M82 -4l-1 2M-143 75l0 3M111 -27l1 1M-70 72l2 2M-229 -10l-2 3M91 -82l-1 1M-24 47l0 2M-117 -5l1 3M-188 -47l2 1M220 -79l-2 2M193 90l-1 3M188 78l0 1M205 76l1 2M-213 84l2 3M-152 -89l-2 1M-69 -61l-1 2M36 -23l0 3M163 25l1 1M-145 83l2 2M26 -40l-2 3M219 38l-1 1M-23 -65l0 2M214 33l1 3M16 -50l2 1M-160 68l-2 2M143 5l-1 3M11 -48l0 1M-99 -91l1 2M-187 67l2 3M204 44l-2 1M160 31l-1 2M138 28l0 3M138 35l1 1M160 52l2 2M204 79l-2 3M-187 -75l-1 1M-99 -28l0 2M11 29l1 3M143 -95l2 1M-160 -18l-2 2M16 69l-1 3M214 -25l0 1M-23 82l1 2M219 8l2 3M26 -56l-2 1M-145 81l-1 2M163 37l0 3M36 3l1 1M-69 -21l2 2M-152 -35l-2 3M-213 -39l-1 1M205 -33l0 2M188 -17l1 3M193 9l2 1M220 45l-2 2M-188 91l-1 3M-117 -44l0 1M-24 22l1 2M91 -93l2 3M-229 -7l-2 1M-70 89l-1 2M111 4l0 3M-143 -71l1 1M82 55l2 2M-128 0l-2 3M141 -45l-1 1M-25 -80l0 2M-169 86l1 3M166 71l2 1M66 66l-2 2M-12 71l-1 3M-68 86l0 1M-102 -80l1 2M-114 -45l2 3M-104 0l-2 1M-72 55l-1 2M-18 -71l0 3M58 4l1 1M156 89l2 2M-181 -7l-2 3M-39 -93l-1 1M125 22l0 2M-146 -44l1 3M62 91l2 1M-165 45l-2 2M87 9l-1 3M-96 -17l0 1M200 -33l1 2M61 -39l2 3M-56 -35l-2 1M-151 -21l-1 2M-224 3l0 3M182 37l1 1M153 81l2 2M146 -56l-2 3M161 8l-1 1M198 82l0 2M-200 -25l1 3M-119 69l2 1M-16 -18l-2 2M109 -95l-1 3M-201 29l0 1M-32 -28l1 2M159 -75l2 3M-85 79l-2 1M150 52l-1 2M-50 35l0 3M-228 28l1 1M73 31l2 2M-61 44l-2 3M-173 67l-1 1M194 -91l0 2M126 -48l1 3M80 5l2 1M56 68l-2 2M54 -50l-1 3M74 33l0 1M116 -65l1 2M180 38l2 3M-191 -40l-2 1M-83 83l-1 2M47 25l0 3M199 -23l1 1M-84 -61l2 2M112 -89l-2 3M-127 84l-1 1M113 76l0 2M-82 78l1 3M202 90l2 1M51 -79l-2 2M-78 -47l-1 3M-185 -5l0 1M187 47l1 2M124 -82l2 3M83 -10l-2 1M64 72l-1 2M67 -27l0 3M92 75l1 1M139 -4l2 2M208 -73l-2 3M-158 59l-1 1M-45 10l0 2M90 -29l1 3M-210 -58l2 1"}
+    ],
+    "spark": [
+      {"color":"#fff9e7","path":"M0 -42Q6 -6 33 0Q6 5 0 42Q-6 5 -33 0Q-5 -7 0 -42"}
+    ],
+    "diamond": [
+      {"color":"sun","path":"M0 -43L12 -12 37 0 11 10 0 43 -12 12 -37 0 -12 -12Z"}
+    ],
+    "seeds": [
+      {"color":"accent","width":8,"path":"M-24 17L-32 -7M-7 12L-5 -20M10 18L26 -9"}
+    ],
+    "dash": [
+      {"color":"#fff9e7","width":8,"path":"M-37 -17Q-26 -32 -15 -17T8 -17T31 -17M-37 13Q-26 -2 -15 13T8 13T31 13"}
+    ],
+    "dots": [
+      {"color":"accent","path":"M-30 6a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM-4 -10a8 8 0 1 0 16 0a8 8 0 1 0 -16 0ZM14 22a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z"}
+    ],
+    "star": [
+      {"color":"sun","path":"M0 -39L11 -13 39 -10 18 8 23 35 -1 22 -26 37 -20 8 -39 -12 -11 -13Z"}
+    ],
+    "heart": [
+      {"color":"hot","path":"M0 -14C-27 -51 -78 -5 0 39C78 -5 27 -51 0 -14"},
+      {"color":"#fff9e7","width":3,"path":"M-29 -7Q-28 -18 -20 -18"}
+    ],
+    "sprig": [
+      {"color":"#49846a","width":3,"path":"M-22 46Q0 3 19 -37"},
+      {"color":"#49846a","path":"M-19 36Q-44 22 -32 -9Q-11 3 -19 36M-14 29Q0 3 27 15Q10 40 -14 29M-3 5Q-26 -6 -14 -34Q8 -20 -3 5M8 -12Q21 -35 41 -22Q32 -4 8 -12"},
+      {"color":"#adc15c","path":"M14 -22Q13 -47 36 -49Q37 -25 14 -22M-1 7Q14 -13 37 -5Q30 12 -1 7"}
+    ],
+    "petal": [
+      {"color":"#fff9e7","path":"M0 -9C-38 -59 -58 -13 -15 -6C-63 -5 -47 33 -10 9C-35 52 14 61 5 12C30 57 58 17 14 2C64 9 41 -45 8 -11C33 -55 -21 -58 0 -9Z"},
+      {"color":"sun","path":"M-12 0a12 12 0 1 0 24 0a12 12 0 1 0 -24 0Z"}
+    ],
+    "poppy": [
+      {"color":"hot","path":"M-4 -6C-57 -53 -53 11 -13 11C-57 61 32 49 12 12C59 34 52 -27 13 -10C28 -52 -27 -56 -4 -6"},
+      {"color":"ink","path":"M-10 1a11 11 0 1 0 22 0a11 11 0 1 0 -22 0Z"},
+      {"color":"#fff9e7","path":"M1 -2a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z"}
+    ],
+    "leaf": [
+      {"color":"#49846a","path":"M-41 28Q-48 -45 41 -34Q36 40 -41 28"},
+      {"color":"#adc15c","width":3,"path":"M-43 33L31 -24M-22 15L-18 -8M-5 1L14 5M4 -6L5 -23"}
+    ],
+    "tomato": [
+      {"color":"#ef5943","path":"M-1 -30C25 -44 47 -19 35 12Q26 42 0 38C-49 46 -56 -44 -1 -30Z"},
+      {"color":"#49846a","path":"M-28 -22L-7 -29 -13 -44 0 -33 19 -42 12 -28 30 -21 8 -21 3 -7 -4 -20Z"},
+      {"color":"#ffac81","width":4,"path":"M-28 -12Q-34 -1 -27 10"}
+    ],
+    "lemon": [
+      {"color":"#f4b728","path":"M-42 6Q-42 1 -35 -5Q-30 -35 21 -25Q42 -20 44 -6Q43 1 37 6Q31 37 -14 30Q-41 26 -42 6"},
+      {"color":"#49846a","path":"M27 -16Q28 -49 -4 -43Q0 -21 27 -16"},
+      {"color":"#fff9e7","width":3,"path":"M-30 -3Q-24 -17 -8 -17"},
+      {"color":"#da8029","path":"M11 13a2 2 0 1 0 4 0a2 2 0 1 0 -4 0ZM20 8a2 2 0 1 0 4 0a2 2 0 1 0 -4 0ZM19 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z"}
+    ],
+    "mushroom": [
+      {"color":"#fff9e7","path":"M-9 0L-17 37Q-2 45 18 38L10 -2Z"},
+      {"color":"#bc653c","path":"M-40 -1Q-40 -11 -22 -29Q-3 -46 19 -32Q44 -19 40 2C34 11 -42 13 -40 -1"},
+      {"color":"#f6c998","path":"M-27 -12a5 5 0 1 0 10 0a5 5 0 1 0 -10 0ZM-6 -23a6 6 0 1 0 12 0a6 6 0 1 0 -12 0ZM15 -11a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z"},
+      {"color":"#eab57b","width":3,"path":"M-3 15L-5 29"}
+    ],
+    "pot": [
+      {"color":"#fff9e7","width":3,"path":"M-17 -26C-30 -35 -7 -36 -18 -47M2 -26C-7 -33 10 -40 0 -50M21 -25Q15 -31 23 -38"},
+      {"color":"ink","width":5,"path":"M-34 1L-48 -2Q-52 8 -36 13M34 1L48 -2Q52 8 36 13"},
+      {"color":"#b84334","path":"M-39 -4L-36 27Q-35 42 -20 42H20Q35 42 36 27L39 -4Z"},
+      {"color":"hot","path":"M-39 -6L-35 24Q-34 34 -23 34L22 35Q34 35 35 23L39 -6Z"},
+      {"color":"#fff9e7","path":"M-40 -5a40 14 0 1 0 80 0a40 14 0 1 0 -80 0Z"},
+      {"color":"#ed9137","path":"M-36 -5a36 11 0 1 0 72 0a36 11 0 1 0 -72 0Z"},
+      {"color":"#fee2a2","path":"M-27 -6a10 5 0 1 0 20 0a10 5 0 1 0 -20 0ZM-1 -2a7 5 0 1 0 14 0a7 5 0 1 0 -14 0ZM12 -8a9 4 0 1 0 18 0a9 4 0 1 0 -18 0Z"},
+      {"color":"#49846a","path":"M-3 -10Q-22 -23 -1 -17Q7 -15 5 -10Q15 -22 21 -16Q19 -8 -3 -10M-27 -1l7 -3 6 5 -8 2Z"},
+      {"color":"ink","width":4,"path":"M21 -4L38 -37"},
+      {"color":"#af643d","path":"M35 -36a4 7 0 1 0 8 0a4 7 0 1 0 -8 0Z"},
+      {"color":"#ffad84","width":3,"path":"M-29 12L-27 23"},
+      {"color":"#fff9e7","path":"M-10 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0ZM4 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0ZM-3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0ZM-3 24a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z"},
+      {"color":"#ffbd42","path":"M-3 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z"}
+    ],
+    "toast": [
+      {"color":"#ad623c","path":"M-33 -7C-67 -48 65 -48 34 -6V32Q34 41 25 40H-26Q-35 39 -33 29Z"},
+      {"color":"#f7bd67","path":"M-33 -13C-67 -54 65 -54 34 -12V27Q34 36 25 35H-26Q-35 34 -33 24Z"},
+      {"color":"#fff9e7","path":"M-22 -8C-41 -19 -20 -34 2 -28C18 -25 22 -17 20 -9C49 4 19 26 -2 16C-22 28 -38 6 -22 -8"},
+      {"color":"#ffae22","path":"M-11 -5a13 13 0 1 0 26 0a13 13 0 1 0 -26 0Z"},
+      {"color":"#ffdb7b","path":"M-5 -10a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z"}
+    ],
+    "cup": [
+      {"color":"accent","path":"M-43 34a43 7 0 1 0 86 0a43 7 0 1 0 -86 0Z"},
+      {"color":"#fff9e7","width":6,"path":"M24 -4C55 -19 48 23 24 17"},
+      {"color":"#fff9e7","path":"M-36 -9C-35 25 -21 35 -7 35H3Q27 35 29 -9Z"},
+      {"color":"#fffdf4","path":"M-36 -9a33 10 0 1 0 66 0a33 10 0 1 0 -66 0Z"},
+      {"color":"#6c3d31","path":"M-31 -8a28 7 0 1 0 56 0a28 7 0 1 0 -56 0Z"},
+      {"color":"#fff9e7","width":3,"path":"M-13 -23C-29 -30 0 -36 -14 -45M6 -24C-5 -33 17 -38 5 -49"},
+      {"color":"hot","path":"M-4 9C-19 -4 -23 13 -4 23C14 11 9 -4 -4 9"}
+    ],
+    "basket": [
+      {"color":"#9c5531","width":6,"path":"M-30 2Q-27 -44 0 -42Q27 -42 29 3"},
+      {"color":"#be7338","path":"M-42 -2L-32 35Q-31 42 -21 41L27 40Q33 40 34 32L42 -5Z"},
+      {"color":"#f1ad50","width":5,"path":"M-37 9H37M-34 20H35M-32 31H32"},
+      {"color":"#964b2c","width":2,"path":"M-27 4L-22 37M-13 5L-10 38M1 5V40M15 4L13 37M29 6L25 38"},
+      {"color":"#ef5943","path":"M-27 -11a14 14 0 1 0 28 0a14 14 0 1 0 -28 0Z"},
+      {"color":"#ffbd42","path":"M-4 -15a13 13 0 1 0 26 0a13 13 0 1 0 -26 0Z"},
+      {"color":"#49846a","path":"M-10 -19Q-29 -22 -27 -37Q-14 -38 -10 -19M15 -14Q20 -32 34 -28Q27 -11 15 -14"},
+      {"color":"#864931","path":"M-41 -6h82q4 0 4 4v1q0 4 -4 4h-82q-4 0 -4 -4v-1q0 -4 4 -4Z"},
+      {"color":"#fff9e7","path":"M-11 -10L36 -9L12 19Z"},
+      {"color":"#ef5943","width":3,"path":"M0 -8L17 9M12 -8L23 1M-1 0L26 -1"}
+    ],
+    "map": [
+      {"color":"#fff9e7","path":"M-48 -28L-17 -37 14 -26 48 -37 45 28 15 39 -15 29 -46 37Z"},
+      {"color":"#8fc8b4","path":"M-43 -24L-18 -31 14 -21 41 -30 40 24 16 33 -14 23 -40 30Z"},
+      {"color":"#6faf95","path":"M-18 -31L14 -21 16 33 -14 23Z"},
+      {"color":"#599ebf","path":"M-41 11Q-17 -2 -13 11Q-5 31 17 2L40 -7V10C18 6 21 33 -12 23Q-26 11 -41 25Z"},
+      {"color":"#fff9e7","width":3,"path":"M-40 -11L-17 4L15 -9L40 19M-24 23L-14 -16L4 -24M-2 27L5 6L-18 -17"},
+      {"color":"#b6d763","path":"M-36 5L-30 -8 -19 1ZM9 30L24 10 37 24Z"},
+      {"color":"#397b75","path":"M3 9a9 3 0 1 0 18 0a9 3 0 1 0 -18 0Z"},
+      {"color":"#ef5943","path":"M12 9Q-8 -16 -7 -25C-6 -52 31 -51 31 -26Q31 -15 12 9Z"},
+      {"color":"#fff9e7","path":"M4 -26a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z"}
+    ],
+    "compass": [
+      {"color":"ink","width":4,"path":"M-6 -36V-45H7V-36"},
+      {"color":"ink","path":"M-39 2a39 39 0 1 0 78 0a39 39 0 1 0 -78 0Z"},
+      {"color":"#f4bb57","path":"M-36 1a36 36 0 1 0 72 0a36 36 0 1 0 -72 0Z"},
+      {"color":"#fff9e7","path":"M-31 1a31 31 0 1 0 62 0a31 31 0 1 0 -62 0Z"},
+      {"color":"accent","width":2,"path":"M0 -28V-22M-29 0h7M29 0h-7M0 23v7M-21 -20l5 5M22 20l-5 -5"},
+      {"color":"hot","path":"M-7 -6L20 -24 7 7Z"},
+      {"color":"ink","path":"M-7 -6L-19 26 7 7Z"},
+      {"color":"#fff9e7","path":"M-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z"}
+    ],
+    "plane": [
+      {"color":"#fff9e7","path":"M-50 -1L48 -33 6 37 -6 9Z"},
+      {"color":"tint","path":"M-17 6L48 -33 -7 12 -20 31Z"},
+      {"color":"accent","path":"M-7 12L-20 31 -2 19Z"}
+    ],
+    "ticket": [
+      {"color":"#fff9e7","path":"M-45 -25H45V-6A7 7 0 0 0 45 8V25H-45V8A7 7 0 0 0 -45 -6Z"},
+      {"color":"hot","path":"M-45 -25h90v8h-90Z"},
+      {"color":"tint","width":2,"path":"M20 -15v5m0 5v5m0 5v5m0 5v5"},
+      {"color":"ink","width":3,"path":"M-35 -8h37M-35 0h24M-35 10h26M-2 10h12M27 -8v24M34 -8v24"}
+    ],
+    "case": [
+      {"color":"ink","width":6,"path":"M-15 -21V-39H15V-21"},
+      {"color":"ink","path":"M-32 -24h64q10 0 10 10v45q0 10 -10 10h-64q-10 0 -10 -10v-45q0 -10 10 -10Z"},
+      {"color":"sun","path":"M-32 -28h64q10 0 10 10v45q0 10 -10 10h-64q-10 0 -10 -10v-45q0 -10 10 -10Z"},
+      {"color":"#dd8745","path":"M-42 5h84v6h-84Z"},
+      {"color":"#ba693b","path":"M-30 -28h8v65h-8Z"},
+      {"color":"#ba693b","path":"M22 -28h8v65h-8Z"},
+      {"color":"#fff9e7","path":"M-30 1h8q2 0 2 2v7q0 2 -2 2h-8q-2 0 -2 -2v-7q0 -2 2 -2Z"},
+      {"color":"#fff9e7","path":"M22 1h8q2 0 2 2v7q0 2 -2 2h-8q-2 0 -2 -2v-7q0 -2 2 -2Z"},
+      {"color":"#367a86","path":"M-7 10a13 13 0 1 0 26 0a13 13 0 1 0 -26 0Z"},
+      {"color":"#fff9e7","path":"M-4 10a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z"},
+      {"color":"#408078","path":"M-3 13L3 5 8 11 12 8 15 13Q8 23 -3 13Z"},
+      {"color":"#ffbd42","path":"M6 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z"},
+      {"color":"hot","path":"M-18 -10L10 -20 13 -10 -14 0Z"},
+      {"color":"#fff9e7","width":2,"path":"M-13 -6L5 -13"}
+    ],
+    "camera": [
+      {"color":"ink","width":3,"path":"M38 -12Q71 -26 34 28"},
+      {"color":"ink","path":"M-30 -34h12q3 0 3 3v3q0 3 -3 3h-12q-3 0 -3 -3v-3q0 -3 3 -3Z"},
+      {"color":"hot","path":"M-28 -37h7q2 0 2 2v1q0 2 -2 2h-7q-2 0 -2 -2v-1q0 -2 2 -2Z"},
+      {"color":"#fff9e7","path":"M-17 -21L-9 -38 15 -38 22 -20Z"},
+      {"color":"ink","path":"M-7 -34h19q2 0 2 2v6q0 2 -2 2h-19q-2 0 -2 -2v-6q0 -2 2 -2Z"},
+      {"color":"#7ea9b7","path":"M-6 -32h12q1 0 1 1v4q0 1 -1 1h-12q-1 0 -1 -1v-4q0 -1 1 -1Z"},
+      {"color":"ink","path":"M-36 -25h72q9 0 9 9v43q0 9 -9 9h-72q-9 0 -9 -9v-43q0 -9 9 -9Z"},
+      {"color":"#fff9e7","path":"M-38 -27h76q7 0 7 7v41q0 7 -7 7h-76q-7 0 -7 -7v-41q0 -7 7 -7Z"},
+      {"color":"accent","path":"M-41 -11h82q4 0 4 4v28q0 4 -4 4h-82q-4 0 -4 -4v-28q0 -4 4 -4Z"},
+      {"color":"#23495c","path":"M-41 -9h8q3 0 3 3v29q0 3 -3 3h-8q-3 0 -3 -3v-29q0 -3 3 -3Z"},
+      {"color":"ink","path":"M-22 4a27 27 0 1 0 54 0a27 27 0 1 0 -54 0Z"},
+      {"color":"#fff9e7","path":"M-18 4a23 23 0 1 0 46 0a23 23 0 1 0 -46 0Z"},
+      {"color":"#29394e","path":"M-15 4a20 20 0 1 0 40 0a20 20 0 1 0 -40 0Z"},
+      {"color":"#42657c","path":"M-9 4a14 14 0 1 0 28 0a14 14 0 1 0 -28 0Z"},
+      {"color":"#152c43","path":"M-4 5a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z"},
+      {"color":"#abd8d8","path":"M-5 -2a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z"},
+      {"color":"#fffef4","path":"M9 10a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z"},
+      {"color":"#ef5943","path":"M30 -19a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z"},
+      {"color":"ink","width":2,"path":"M-35 -18h12"}
+    ],
+    "photo": [
+      {"color":"#d09077","path":"M-31 -38h64q2 0 2 2v76q0 2 -2 2h-64q-2 0 -2 -2v-76q0 -2 2 -2Z"},
+      {"color":"#fffdf4","path":"M-33 -40h64q2 0 2 2v76q0 2 -2 2h-64q-2 0 -2 -2v-76q0 -2 2 -2Z"},
+      {"color":"#76b4d1","path":"M-29 -34h56v56h-56Z"},
+      {"color":"#ffdb86","path":"M-4 -17a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z"},
+      {"color":"#377d76","path":"M-29 -15L-8 4 27 -11V22H-29Z"},
+      {"color":"#70ad86","path":"M-29 12L0 2 27 9V22H-29Z"},
+      {"color":"#ffe5a2","path":"M-10 22L5 4 4 22Z"}
+    ],
+    "film": [
+      {"color":"#29394e","path":"M-39 -29h78q3 0 3 3v52q0 3 -3 3h-78q-3 0 -3 -3v-52q0 -3 3 -3Z"},
+      {"color":"#fff9e7","path":"M-38 -25h6v5h-6Z"},
+      {"color":"#fff9e7","path":"M-38 20h6v5h-6Z"},
+      {"color":"#fff9e7","path":"M-27 -25h6v5h-6Z"},
+      {"color":"#fff9e7","path":"M-27 20h6v5h-6Z"},
+      {"color":"#fff9e7","path":"M-16 -25h6v5h-6Z"},
+      {"color":"#fff9e7","path":"M-16 20h6v5h-6Z"},
+      {"color":"#fff9e7","path":"M-5 -25h6v5h-6Z"},
+      {"color":"#fff9e7","path":"M-5 20h6v5h-6Z"},
+      {"color":"#fff9e7","path":"M6 -25h6v5h-6Z"},
+      {"color":"#fff9e7","path":"M6 20h6v5h-6Z"},
+      {"color":"#fff9e7","path":"M17 -25h6v5h-6Z"},
+      {"color":"#fff9e7","path":"M17 20h6v5h-6Z"},
+      {"color":"#fff9e7","path":"M28 -25h6v5h-6Z"},
+      {"color":"#fff9e7","path":"M28 20h6v5h-6Z"},
+      {"color":"#db896d","path":"M-37 -15h32v30h-32Z"},
+      {"color":"#ffca82","path":"M1 -15h35v30h-35Z"},
+      {"color":"#ffbd42","path":"M-29 -5a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z"},
+      {"color":"#995454","path":"M-37 4L-18 -2 -5 5V15H-37Z"},
+      {"color":"#cb7456","path":"M1 12L11 1 17 5 28 -11 36 1V15H1Z"}
+    ],
+    "moon": [
+      {"color":"#ffdd8f","path":"M17 -44C-41 -54 -64 26 -8 43Q30 54 45 10C13 34 -19 -21 17 -44"},
+      {"color":"#fff2ba","path":"M17 -44C-29 -48 -60 14 -12 37Q22 49 45 10C13 34 -19 -21 17 -44"},
+      {"color":"#efb672","width":2,"path":"M-30 -14Q-41 7 -28 18"},
+      {"color":"#fff9e7","path":"M24 -29L28 -19 38 -18 30 -11 32 -1 24 -6 14 -1 16 -11 9 -18 20 -19Z"}
+    ],
+    "cloud": [
+      {"color":"tint","path":"M-42 20C-61 14 -47 -14 -32 -7C-28 -31 4 -38 13 -10Q26 -19 32 -1C52 -7 59 21 38 21Z"},
+      {"color":"accent","path":"M-41 16C-46 7 -37 -6 -26 1C-20 -20 -3 -28 9 -4Q22 -11 30 4Q41 1 45 16Z"}
+    ],
+    "planet": [
+      {"color":"#ee917d","path":"M-28 0a28 28 0 1 0 56 0a28 28 0 1 0 -56 0Z"},
+      {"color":"#ffbd95","path":"M-28 0Q-1 9 27 -8L28 0Q6 15 -27 8ZM-26 -11Q0 -5 19 -20L24 -14Q3 1 -28 -5Z"},
+      {"color":"#fff9e7","width":4,"path":"M-27 -3C-98 37 67 7 48 -8Q44 -13 27 -11"}
+    ],
+    "vine": [
+      {"color":"#49846a","width":3,"path":"M-24 50Q7 -4 4 -36M-6 16Q8 -6 27 -8M-6 15L-27 -14"},
+      {"color":"#49846a","path":"M-8 19Q-36 23 -38 2Q-17 0 -8 19M-13 32Q14 7 33 25Q13 45 -13 32M3 -4Q-14 -5 -10 -33Q9 -27 3 -4"},
+      {"color":"hot","path":"M-9 -33a14 14 0 1 0 28 0a14 14 0 1 0 -28 0Z"},
+      {"color":"sun","path":"M-1 -33a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z"},
+      {"color":"sun","path":"M-36 -16a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z"},
+      {"color":"#fff9e7","path":"M16 -10a12 12 0 1 0 24 0a12 12 0 1 0 -24 0Z"},
+      {"color":"hot","path":"M23 -10a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z"}
+    ],
+    "plant": [
+      {"color":"#49846a","path":"M-4 6Q-50 7 -40 -28Q-4 -28 -4 6M2 -5Q-25 -44 1 -49Q25 -40 2 -5M6 5Q39 6 40 -36Q9 -33 6 5"},
+      {"color":"#387755","width":3,"path":"M-26 -16L4 14L22 -18M1 14L1 -36"},
+      {"color":"#c9593d","path":"M-31 3H31L22 43Q-2 48 -21 42Z"},
+      {"color":"#ed8862","path":"M-33 0h66q2 0 2 2v6q0 2 -2 2h-66q-2 0 -2 -2v-6q0 -2 2 -2Z"},
+      {"color":"#fff9e7","width":3,"path":"M-19 21L-15 32M-9 21L-6 32M1 21L2 32M12 21L10 32M21 21L17 32"}
+    ],
+    "record": [
+      {"color":"#29394e","path":"M-45 0a45 45 0 1 0 90 0a45 45 0 1 0 -90 0Z"},
+      {"color":"#4f5367","width":1.4,"path":"M-24 0a24 24 0 1 0 48 0a24 24 0 1 0 -48 0Z"},
+      {"color":"#4f5367","width":1.4,"path":"M-29 0a29 29 0 1 0 58 0a29 29 0 1 0 -58 0Z"},
+      {"color":"#4f5367","width":1.4,"path":"M-34 0a34 34 0 1 0 68 0a34 34 0 1 0 -68 0Z"},
+      {"color":"#4f5367","width":1.4,"path":"M-39 0a39 39 0 1 0 78 0a39 39 0 1 0 -78 0Z"},
+      {"color":"#8a91a4","path":"M-37 -16L-16 -37 -8 -19 -19 -9ZM37 16L16 37 8 19 19 9Z"},
+      {"color":"hot","path":"M-18 0a18 18 0 1 0 36 0a18 18 0 1 0 -36 0Z"},
+      {"color":"sun","path":"M-12 0a12 12 0 1 0 24 0a12 12 0 1 0 -24 0Z"},
+      {"color":"ink","path":"M-5 0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z"},
+      {"color":"#fff9e7","path":"M-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z"}
+    ],
+    "music": [
+      {"color":"ink","width":7,"path":"M-18 23V-22L29 -33V12"},
+      {"color":"ink","width":5,"path":"M-18 -12L29 -23"},
+      {"color":"ink","path":"M-42 23a14 10 0 1 0 28 0a14 10 0 1 0 -28 0Z"},
+      {"color":"ink","path":"M5 14a14 10 0 1 0 28 0a14 10 0 1 0 -28 0Z"}
+    ],
+    "tape": [
+      {"color":"ink","path":"M-42 -26h84q4 0 4 4v50q0 4 -4 4h-84q-4 0 -4 -4v-50q0 -4 4 -4Z"},
+      {"color":"#fff9e7","path":"M-39 -24h78q4 0 4 4v36q0 4 -4 4h-78q-4 0 -4 -4v-36q0 -4 4 -4Z"},
+      {"color":"hot","path":"M-41 -9h82v21h-82Z"},
+      {"color":"sun","path":"M-41 5h82v8h-82Z"},
+      {"color":"ink","path":"M-20 -9h40q10 0 10 10v0q0 10 -10 10h-40q-10 0 -10 -10v-0q0 -10 10 -10Z"},
+      {"color":"#fff9e7","path":"M-26 1a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z"},
+      {"color":"ink","path":"M-23 1a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z"},
+      {"color":"#fff9e7","path":"M10 1a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z"},
+      {"color":"ink","path":"M13 1a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z"},
+      {"color":"ink","width":2,"path":"M-33 -17H16"},
+      {"color":"accent","width":3,"path":"M-22 25H23"}
+    ],
+    "book": [
+      {"color":"accent","path":"M-46 -26Q-28 -31 -1 -22Q31 -33 46 -26L43 37Q24 32 0 43Q-20 31 -44 37Z"},
+      {"color":"#fffdf4","path":"M-44 -34Q-16 -39 0 -27V35Q-24 23 -42 30Z"},
+      {"color":"#fff9e7","path":"M0 -27Q16 -39 43 -34L41 29Q19 23 0 35Z"},
+      {"color":"tint","width":2,"path":"M0 -26V34M-34 -21L-11 -18M-34 -12L-9 -9M-34 -3L-10 0M-34 6L-21 8M11 -17L32 -21M11 -8L32 -12M11 1L28 -2M11 10L30 6"},
+      {"color":"hot","path":"M21 -36L22 -10 27 -15 32 -12 31 -36Z"}
+    ],
+    "pencil": [
+      {"color":"sun","path":"M-41 -6H29L46 0 29 7H-41Z"},
+      {"color":"#fff9e7","path":"M28 -6L46 0 28 7Z"},
+      {"color":"ink","path":"M38 -3L46 0 38 3Z"},
+      {"color":"hot","path":"M-42 -6h9q2 0 2 2v9q0 2 -2 2h-9q-2 0 -2 -2v-9q0 -2 2 -2Z"},
+      {"color":"ink","width":3,"path":"M-30 -6V6"},
+      {"color":"#d0872d","width":2,"path":"M-23 3h46"}
+    ],
+    "letter": [
+      {"color":"accent","path":"M-38 -19h76q4 0 4 4v48q0 4 -4 4h-76q-4 0 -4 -4v-48q0 -4 4 -4Z"},
+      {"color":"tint","path":"M-42 -16L-5 -44Q0 -48 5 -44L42 -16Z"},
+      {"color":"#fffdf4","path":"M-31 -33h62q3 0 3 3v54q0 3 -3 3h-62q-3 0 -3 -3v-54q0 -3 3 -3Z"},
+      {"color":"tint","width":2,"path":"M-22 -23H20M-22 -15H15M-22 -7H21"},
+      {"color":"sun","path":"M-42 -18L-1 11 42 -18V32Q42 37 37 37H-38Q-42 37 -42 32Z"},
+      {"color":"#ffcf70","path":"M-40 35L0 4 40 35Z"},
+      {"color":"hot","path":"M-1 -3C-17 -18 -25 3 0 17C24 0 15 -17 -1 -3"}
+    ],
+    "cat": [
+      {"color":"#fff9e7","path":"M-39 6L-35 -39Q-31 -41 -13 -24Q-1 -28 14 -23Q35 -44 37 -37L40 3Q49 40 2 41Q-42 42 -39 6"},
+      {"color":"#f3b668","path":"M-38 -4L-35 -39Q-31 -41 -13 -24Q-5 -24 -2 -25Q-6 4 -38 -4M12 -22L37 -39L39 -3Q19 1 12 -22"},
+      {"color":"#ec8b86","path":"M-31 -28L-20 -19 -31 -16ZM23 -19L32 -27 32 -13Z"},
+      {"color":"#29394e","width":2.5,"path":"M-23 6Q-17 12 -12 6M12 6Q17 12 23 6M0 12Q-3 20 -9 15M0 12Q3 20 8 15M-26 17L-46 14M-28 22L-45 26M26 17L46 14M28 22L45 26"},
+      {"color":"#ef5943","path":"M-3 11a3 2 0 1 0 6 0a3 2 0 1 0 -6 0Z"}
+    ],
+    "route": [
+      {"color":"wash","path":"M-260 -100H-155L-80 70L-226 136ZM258 -93H87L150 82H242Z"},
+      {"color":"#fff9e7","width":6,"path":"M-224 4L-78 -67 76 85 173 81M-144 -105L-40 100M22 94L155 -109M79 -96L186 109M119 -32L236 -74"},
+      {"color":"tint","width":3,"path":"M-245 68L48 -78M-234 46L48 -100M165 58L265 -58M-118 66L-20 -96"}
+    ],
+    "postmark": [
+      {"color":"accent","width":3,"path":"M-44 0a32 32 0 1 0 64 0a32 32 0 1 0 -64 0ZM-38 0a26 26 0 1 0 52 0a26 26 0 1 0 -52 0Z"},
+      {"color":"accent","width":2.5,"path":"M-14 -7q12 -10 23 0t24 0t25 0M-14 1q12 -10 23 0t24 0t25 0M-14 9q12 -10 23 0t24 0t25 0"}
+    ],
+    "sunrise": [
+      {"color":"wash","path":"M-240 94L-241 -17Q-137 -95 -21 -19T233 -50V100Z"},
+      {"color":"tint","path":"M-66 14a66 66 0 1 0 132 0a66 66 0 1 0 -132 0Z"},
+      {"color":"base","width":2,"path":"M-58 14a58 58 0 1 0 116 0a58 58 0 1 0 -116 0Z"}
+    ],
+    "waveside": [
+      {"color":"wash","path":"M-250 70Q-184 -1 -102 19T19 14T202 11T260 1V140H-260Z"},
+      {"color":"tint","path":"M-250 100Q-157 11 -67 42T90 42T250 36V130H-260Z"},
+      {"color":"wash","path":"M-145 -23a19 8 0 1 0 38 0a19 8 0 1 0 -38 0ZM-126 -28a21 13 0 1 0 42 0a21 13 0 1 0 -42 0ZM-98 -24a19 9 0 1 0 38 0a19 9 0 1 0 -38 0ZM82 -38a45 8 0 1 0 90 0a45 8 0 1 0 -90 0ZM100 -43a23 13 0 1 0 46 0a23 13 0 1 0 -46 0Z"}
+    ],
+    "sleep": [
+      {"color":"#fff9e7","path":"M-239.5 -95a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0ZM-160.8 -52a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM-68.8 -5a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM37.2 46a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM157.2 -90a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM-180.5 -31a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0ZM-31.8 32a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM130.2 -92a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM-164.8 -21a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM25.2 54a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM228.5 -58a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0ZM-23.8 25a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM208.2 -79a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM-16.8 12a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM-227.8 -84a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM45.5 15a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0ZM-136.8 -73a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM165.2 34a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM10.2 -46a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM-130.8 69a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM212.5 -3a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0ZM100.2 -71a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM1.2 56a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM-83.8 -4a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM-154.8 -60a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM-212.5 79a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0ZM216.2 31a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM187.2 -13a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM172.2 -53a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM171.2 -89a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM183.5 70a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0ZM211.2 42a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM-218.8 18a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM-163.8 -2a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM-94.8 -18a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM-12.5 -30a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0ZM85.2 -38a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM196.2 -42a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM-149.8 -42a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM-10.8 -38a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM141.5 -30a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0ZM-161.8 -18a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM19.2 -2a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM214.2 18a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM-47.8 42a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM174.5 70a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0ZM-58.8 -89a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM192.2 -53a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM-13.8 -13a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM-205.8 31a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM86.5 79a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0ZM-76.8 -60a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM-226.8 -4a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM108.2 56a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM-13.8 -71a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM-122.5 -3a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0ZM-215.8 69a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM175.2 -46a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM109.2 34a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM57.2 -73a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM18.5 15a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0ZM-4.8 -84a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM-14.8 12a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM-10.8 -79a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM7.2 25a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM38.5 -58a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0ZM85.2 54a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM145.2 -21a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM219.2 -92a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM-163.8 32a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM-62.5 -31a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0ZM54.2 -90a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM184.2 46a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM-142.8 -5a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM15.2 -52a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM186.5 -95a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0ZM-97.8 57a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM102.2 22a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM-154.8 -9a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM73.2 -36a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM-156.5 -59a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0ZM100.2 -78a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM-100.8 -93a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM183.2 87a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM10.2 80a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM-149.5 77a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0ZM177.2 78a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM46.2 83a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM-70.8 92a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM-173.8 -86a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM207.5 -69a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0ZM133.2 -48a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM72.2 -23a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM25.2 6a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM-7.8 39a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM-27.5 76a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0Z"},
+      {"color":"tint","width":1.2,"path":"M-201 -45L-140 -23 -127 -44 -84 -15 -62 -25M79 44L105 28 149 36 173 -6 206 -29"},
+      {"color":"#fff9e7","path":"M-143 -23a3 3 0 1 0 6 0a3 3 0 1 0 -6 0ZM-129 -44a2 2 0 1 0 4 0a2 2 0 1 0 -4 0ZM-87 -15a3 3 0 1 0 6 0a3 3 0 1 0 -6 0ZM103 28a2 2 0 1 0 4 0a2 2 0 1 0 -4 0ZM146 36a3 3 0 1 0 6 0a3 3 0 1 0 -6 0ZM171 -6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z"}
+    ],
+    "trail": [
+      {"color":"#fff9e7","width":2.2,"path":"M-240 -5L-236 -2M-229 5L-225 8M-218 13L-214 15M-207 18L-203 19M-196 20L-192 21M-185 21L-181 21M-174 21L-170 21M-163 21L-159 21M-152 21L-148 21M-141 20L-137 19M-130 17L-126 15M-119 11L-115 8M-108 3L-104 -1M-97 -8L-93 -12M-86 -19L-82 -22M-75 -28L-71 -31M-64 -34L-60 -35M-53 -35L-49 -34M-42 -31L-38 -28M-31 -22L-27 -19M-20 -12L-16 -8M-9 -1L-5 3M2 9L6 11M13 15L17 17M24 19L28 20M35 21L39 21M46 21L50 21M57 21L61 21M68 21L72 21M79 21L83 20M90 19L94 18M101 15L105 13M112 8L116 5M123 -2L127 -6M134 -13L138 -17M145 -23L149 -26M156 -31L160 -33M167 -35L171 -35M178 -34L182 -32M189 -27L193 -24M200 -18L204 -14M211 -7L215 -3M222 4L226 7M233 12L237 14"}
+    ],
+    "bike": [
+      {"color":"#29394e","width":4,"path":"M-49 16a19 19 0 1 0 38 0a19 19 0 1 0 -38 0Z"},
+      {"color":"#fff9e7","width":1.8,"path":"M-46 16a16 16 0 1 0 32 0a16 16 0 1 0 -32 0Z"},
+      {"color":"ink","path":"M-33 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z"},
+      {"color":"#29394e","width":4,"path":"M11 16a19 19 0 1 0 38 0a19 19 0 1 0 -38 0Z"},
+      {"color":"#fff9e7","width":1.8,"path":"M14 16a16 16 0 1 0 32 0a16 16 0 1 0 -32 0Z"},
+      {"color":"ink","path":"M27 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z"},
+      {"color":"hot","width":4,"path":"M-30 16L-9 -13 1 16H-30ZM1 16L20 -10H-8M-9 -13L-14 -23M30 16L16 -23"},
+      {"color":"#29394e","width":3.4,"path":"M-22 -23H-9M16 -23Q14 -30 26 -31M0 16L6 25H11"},
+      {"color":"#fff9e7","path":"M-5 16a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z"},
+      {"color":"ink","path":"M-2 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z"},
+      {"color":"#c78541","path":"M23 -20H47L43 -7H26Z"},
+      {"color":"#f8c46b","width":2,"path":"M28 -15H43M30 -11H40"},
+      {"color":"#49846a","path":"M26 -20Q26 -36 40 -32Q39 -24 31 -20M32 -19Q42 -31 48 -22Z"},
+      {"color":"#ffbd42","path":"M34 -29a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z"},
+      {"color":"#fff9e7","path":"M37 -30a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z"}
+    ],
+    "pack": [
+      {"color":"ink","width":6,"path":"M-12 -27Q-14 -47 0 -47Q16 -47 13 -27"},
+      {"color":"ink","path":"M-31 -3h62q8 0 8 8v24q0 8 -8 8h-62q-8 0 -8 -8v-24q0 -8 8 -8Z"},
+      {"color":"#b95830","path":"M-21 -35h42q11 0 11 11v56q0 11 -11 11h-42q-11 0 -11 -11v-56q0 -11 11 -11Z"},
+      {"color":"#ed8d45","path":"M-21 -34h42q9 0 9 9v54q0 9 -9 9h-42q-9 0 -9 -9v-54q0 -9 9 -9Z"},
+      {"color":"sun","path":"M-24 -36h48q10 0 10 10v14q0 10 -10 10h-48q-10 0 -10 -10v-14q0 -10 10 -10Z"},
+      {"color":"#c5683b","path":"M-16 6h32q5 0 5 5v21q0 5 -5 5h-32q-5 0 -5 -5v-21q0 -5 5 -5Z"},
+      {"color":"#ffc254","path":"M-17 6h34q5 0 5 5v17q0 5 -5 5h-34q-5 0 -5 -5v-17q0 -5 5 -5Z"},
+      {"color":"#ab4829","width":2,"path":"M-16 14H16"},
+      {"color":"#fff9e7","width":3,"path":"M12 15v6"},
+      {"color":"#8c4630","path":"M-21 -36h5q1 0 1 1v36q0 1 -1 1h-5q-1 0 -1 -1v-36q0 -1 1 -1Z"},
+      {"color":"ink","path":"M-22 -13h7q2 0 2 2v8q0 2 -2 2h-7q-2 0 -2 -2v-8q0 -2 2 -2Z"},
+      {"color":"#fff9e7","path":"M-21 -10h5q1 0 1 1v3q0 1 -1 1h-5q-1 0 -1 -1v-3q0 -1 1 -1Z"},
+      {"color":"#8c4630","path":"M16 -36h5q1 0 1 1v36q0 1 -1 1h-5q-1 0 -1 -1v-36q0 -1 1 -1Z"},
+      {"color":"ink","path":"M15 -13h7q2 0 2 2v8q0 2 -2 2h-7q-2 0 -2 -2v-8q0 -2 2 -2Z"},
+      {"color":"#fff9e7","path":"M16 -10h5q1 0 1 1v3q0 1 -1 1h-5q-1 0 -1 -1v-3q0 -1 1 -1Z"},
+      {"color":"#fff9e7","path":"M-9 -21a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z"},
+      {"color":"#429581","path":"M-6 -19L0 -26 6 -19Z"},
+      {"color":"#ffdc84","width":2,"path":"M-44 -9h7M-41 -12v6"}
+    ],
+    "umbrella": [
+      {"color":"ink","width":4,"path":"M1 -42V27Q1 45 -10 42Q-19 40 -18 32"},
+      {"color":"#d8453b","path":"M-46 3Q-40 -35 0 -36Q38 -35 46 4Q32 -5 23 4Q10 -4 0 4Q-13 -4 -25 4Q-36 -4 -46 3Z"},
+      {"color":"#fff9e7","path":"M-25 4Q-25 -22 0 -36Q-8 -12 0 4Q-11 -4 -25 4M23 4Q22 -20 0 -36Q35 -29 46 4Q35 -5 23 4"},
+      {"color":"#b74a45","width":1.8,"path":"M-46 3Q-40 -35 0 -36Q38 -35 46 4"},
+      {"color":"hot","path":"M-4 -36a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z"},
+      {"color":"accent","width":3,"path":"M-44 -29l3 -7M-27 -38l2 -5M18 -40l2 -5M42 -24l4 -9M30 25l4 -7M-34 20l2 -5"}
+    ],
+    "shoe": [
+      {"color":"hot","path":"M-43 25L-39 -13L-35 -18Q-12 -3 -10 -27L3 -26Q11 -4 32 3Q49 6 47 23Z"},
+      {"color":"#fff9e7","path":"M-42 10Q-12 21 17 11L32 4Q42 1 47 10L48 22Q39 32 -43 27Z"},
+      {"color":"ink","width":3,"path":"M-43 25Q22 30 47 21"},
+      {"color":"#fff9e7","width":4,"path":"M-6 -12L2 -17M1 -5L9 -10M9 0L16 -4"},
+      {"color":"#fff9e7","path":"M-32 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z"},
+      {"color":"sun","path":"M-28 0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z"},
+      {"color":"ink","width":3,"path":"M-41 -18L-40 -25M-37 19L15 20"}
+    ],
+    "sail": [
+      {"color":"ink","path":"M-46 15Q-13 20 44 12L27 31H-30Z"},
+      {"color":"ink","width":3,"path":"M-3 -41L-3 17"},
+      {"color":"#fff9e7","path":"M-8 -37Q-36 -14 -35 11L-8 9ZM2 -28L34 8L2 9Z"},
+      {"color":"hot","path":"M1 -41L21 -36 1 -31ZM2 -12L19 8H2Z"},
+      {"color":"#fffdf4","width":2.5,"path":"M-45 38Q-38 32 -30 38T-14 38T2 38T18 38T34 38T50 38"}
+    ],
+    "gift": [
+      {"color":"hot","path":"M-33 -12h66q3 0 3 3v47q0 3 -3 3h-66q-3 0 -3 -3v-47q0 -3 3 -3Z"},
+      {"color":"ink","path":"M-36 -11h72v10h-72Z"},
+      {"color":"#ef6152","path":"M-38 -18h76q3 0 3 3v8q0 3 -3 3h-76q-3 0 -3 -3v-8q0 -3 3 -3Z"},
+      {"color":"sun","path":"M-7 -18h14v59h-14Z"},
+      {"color":"sun","width":7,"path":"M-3 -21C-53 -22 -29 -64 -3 -21M1 -21C53 -22 29 -64 1 -21"},
+      {"color":"#fff9e7","width":2,"path":"M-27 -29Q-29 -34 -25 -35M23 -21Q30 -25 30 -31"},
+      {"color":"#ffe797","path":"M-7 -21a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z"}
+    ],
+    "journal": [
+      {"color":"ink","path":"M-26 -41h52q6 0 6 6v74q0 6 -6 6h-52q-6 0 -6 -6v-74q0 -6 6 -6Z"},
+      {"color":"#fff9e7","path":"M-27 -41h54q5 0 5 5v72q0 5 -5 5h-54q-5 0 -5 -5v-72q0 -5 5 -5Z"},
+      {"color":"accent","path":"M-28 -45h56q4 0 4 4v74q0 4 -4 4h-56q-4 0 -4 -4v-74q0 -4 4 -4Z"},
+      {"color":"ink","width":3,"path":"M-21 -43v79"},
+      {"color":"#fff9e7","path":"M-11 -25h32q2 0 2 2v18q0 2 -2 2h-32q-2 0 -2 -2v-18q0 -2 2 -2Z"},
+      {"color":"tint","width":2,"path":"M-8 -18h26M-8 -11h18"},
+      {"color":"hot","path":"M7 11H19V47L13 41L7 47Z"}
+    ],
+    "headphones": [
+      {"color":"ink","width":10,"path":"M-39 8C-45 -51 46 -51 39 8"},
+      {"color":"hot","width":6,"path":"M-28 -24Q0 -49 28 -24"},
+      {"color":"ink","path":"M-50 12a11 18 0 1 0 22 0a11 18 0 1 0 -22 0Z"},
+      {"color":"accent","path":"M-40 1h2q7 0 7 7v11q0 7 -7 7h-2q-7 0 -7 -7v-11q0 -7 7 -7Z"},
+      {"color":"ink","path":"M-28 -8h0q7 0 7 7v29q0 7 -7 7h-0q-7 0 -7 -7v-29q0 -7 7 -7Z"},
+      {"color":"sun","path":"M-28 -7h0q5 0 5 5v30q0 5 -5 5h-0q-5 0 -5 -5v-30q0 -5 5 -5Z"},
+      {"color":"ink","path":"M28 12a11 18 0 1 0 22 0a11 18 0 1 0 -22 0Z"},
+      {"color":"accent","path":"M38 1h2q7 0 7 7v11q0 7 -7 7h-2q-7 0 -7 -7v-11q0 -7 7 -7Z"},
+      {"color":"ink","path":"M28 -8h0q7 0 7 7v29q0 7 -7 7h-0q-7 0 -7 -7v-29q0 -7 7 -7Z"},
+      {"color":"sun","path":"M28 -7h0q5 0 5 5v30q0 5 -5 5h-0q-5 0 -5 -5v-30q0 -5 5 -5Z"}
+    ],
+    "bowl": [
+      {"color":"ink","path":"M-18 31H18L17 42H-16Z"},
+      {"color":"#4695ac","path":"M-45 -7Q-41 35 0 36Q39 35 45 -7Z"},
+      {"color":"#fff9e7","width":3,"path":"M-38 12Q0 26 38 12M-31 22Q0 34 31 22"},
+      {"color":"#fff9e7","path":"M-45 -6a45 15 0 1 0 90 0a45 15 0 1 0 -90 0Z"},
+      {"color":"#e7a355","path":"M-41 -6a41 12 0 1 0 82 0a41 12 0 1 0 -82 0Z"},
+      {"color":"#ffe6ae","width":3,"path":"M-36 -4Q-20 -15 -10 -5T11 -5T37 -6M-25 -11Q-18 -15 -12 -8T7 -7T26 -10"},
+      {"color":"#fff9e7","path":"M-30 -10a13 9 0 1 0 26 0a13 9 0 1 0 -26 0Z"},
+      {"color":"#ffb034","path":"M-24 -10a7 6 0 1 0 14 0a7 6 0 1 0 -14 0Z"},
+      {"color":"#49846a","width":3,"path":"M5 -8L11 -11M21 2L24 -3M1 -15H9M-7 2l3 -3"},
+      {"color":"#6c3d31","width":3,"path":"M10 -6L31 -42M13 -4L43 -33"},
+      {"color":"#fff9e7","width":3,"path":"M-16 -24C-26 -33 -4 -34 -14 -44M1 -24C-7 -30 8 -38 0 -48"}
+    ],
+    "alarm": [
+      {"color":"ink","path":"M-36 2a36 36 0 1 0 72 0a36 36 0 1 0 -72 0Z"},
+      {"color":"ink","width":4,"path":"M-16 31L-22 41M16 31L22 41M0 -34V-42M-5 -42H5"},
+      {"color":"hot","path":"M-43 -18Q-41 -45 -16 -40ZM43 -18Q41 -45 16 -40Z"},
+      {"color":"#fff9e7","path":"M-31 2a31 31 0 1 0 62 0a31 31 0 1 0 -62 0Z"},
+      {"color":"tint","width":3,"path":"M0 -24v4M-26 2h4M26 2h-4M0 24v4"},
+      {"color":"ink","width":4,"path":"M-13 -12L0 2L18 -6"},
+      {"color":"#ef5943","path":"M-4 2a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z"}
+    ],
+    "kettle": [
+      {"color":"ink","width":6,"path":"M26 -8C62 -17 48 24 23 21"},
+      {"color":"hot","path":"M-27 15L-49 -17H-37L-22 -5Q-15 -19 6 -19C41 -19 37 24 22 34H-15Q-26 30 -27 15"},
+      {"color":"#fff9e7","path":"M-17 -16Q-14 -31 5 -31Q23 -31 24 -16Z"},
+      {"color":"ink","path":"M-3 -35a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z"},
+      {"color":"#fff9e7","path":"M-9 10a13 13 0 1 0 26 0a13 13 0 1 0 -26 0Z"},
+      {"color":"sun","path":"M-3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z"},
+      {"color":"#fff9e7","width":3,"path":"M-40 -23C-50 -30 -26 -35 -39 -43"}
+    ]
+  }
+}
